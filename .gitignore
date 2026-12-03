@@ -1,0 +1,8 @@
+# arquivos que não vão para o GitHub
+node_modules/
+.firebase/
+firebase-debug.log
+*-debug.log
+.env
+.DS_Store
+Thumbs.db

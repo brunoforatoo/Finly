@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark only">
+<script>
+/* Adapta o app às barras do sistema (status em cima, botões embaixo) em qualquer celular.
+   Se o app estiver sendo desenhado por baixo das barras do Android, reserva o espaço delas. */
+(function(){
+  function ajustar(){
+    var r=document.documentElement,ua=navigator.userAgent,st=0,sb=0;
+    var app=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+    if(/android/i.test(ua)){
+      var alturaTela=Math.max(screen.height,screen.width)===screen.height?screen.height:screen.width;
+      if(window.innerHeight>innerWidth)alturaTela=Math.max(screen.height,screen.width);else alturaTela=Math.min(screen.height,screen.width);
+      var sobra=alturaTela-window.innerHeight;
+      if(sobra<20){st=28;sb=app?48:24}           /* tela inteira: está por baixo das barras */
+      else if(app&&sobra<60){sb=Math.max(0,48-sobra+24)} /* só a barra de status foi descontada */
+    }
+    r.style.setProperty("--st-js",st+"px");r.style.setProperty("--sb-js",sb+"px");
+  }
+  ajustar();addEventListener("resize",ajustar);addEventListener("orientationchange",function(){setTimeout(ajustar,300)});
+})();
+</script>
+<title>Finly</title>
+<meta name="description" content="Controle financeiro pessoal">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Finly">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div class="login" id="login" hidden>
+  <div class="wall" aria-hidden="true"></div>
+  <div class="glow" aria-hidden="true"></div>
+  <div class="lamp" aria-hidden="true"><i></i><b></b></div>
+  <div class="lbox">
+    <div class="lhead"><svg class="flogo" viewBox="0 0 100 100" aria-hidden="true"><path fill="#f4f4f6" d="M24 12H88L80 32H38V82Q38 90 30 90H26Q18 90 18 82V18Q18 12 24 12Z"/><path fill="#f4f4f6" d="M38 42H62L59.2 49H38Z"/><path fill="#f5c443" d="M38 49H76L70 64H38Z"/></svg><h1>Finly</h1></div>
+    <p class="slogan" id="lsub">Seu dinheiro, suas escolhas, seu controle.</p>
+    <form id="lform" novalidate>
+      <label class="lpill" id="wNome" hidden><input id="lNome" placeholder="nome" autocomplete="name" maxlength="60"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z"/></svg></label>
+      <label class="lpill" id="wEmail"><input id="lEmail" type="email" placeholder="e-mail" autocomplete="email" autocapitalize="none" spellcheck="false" required><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z"/></svg></label>
+      <label class="lpill" id="wPass"><input id="lPass" type="password" placeholder="senha" autocomplete="current-password" required minlength="6"><button type="button" class="eye" id="lEye" aria-label="Mostrar senha"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-2a2 2 0 1 1 4 0v2h-4V7z"/></svg></button></label>
+      <label class="lpill" id="wPass2" hidden><input id="lPass2" type="password" placeholder="confirmar senha" autocomplete="new-password"><button type="button" class="eye" id="lEye2" aria-label="Mostrar senha"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-2a2 2 0 1 1 4 0v2h-4V7z"/></svg></button></label>
+      <ul class="lreq" id="lReq" hidden>
+        <li data-r="tamanho">8 ou mais caracteres</li>
+        <li data-r="letra">uma letra</li>
+        <li data-r="numero">um número</li>
+        <li data-r="iguais">as duas senhas iguais</li>
+      </ul>
+      <div class="lopts" id="lOpts"><label class="rem"><input type="checkbox" id="lRem" checked><span>Lembrar de mim</span></label><button class="lk" type="button" id="lReset">Esqueci minha senha</button></div>
+      <button class="lbtn" type="submit" id="lGo">Entrar</button>
+      <p class="lswap" id="lSwap"><span id="lSwapT">Não tem uma conta?</span> <button class="lk b" type="button" id="lCreate">Criar conta</button></p>
+    </form>
+    <div class="lmsg" id="lmsg" role="status"></div>
+    <div class="lverif" id="lVerif" hidden>
+      <span class="lverif-ic"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 2v.5l8 5 8-5V7H4z"/></svg></span>
+      <p>Enviamos um link de confirmação para<br><b id="lVerifEmail"></b></p>
+      <p class="lverif-sub">Abra seu e-mail, toque no link e depois volte aqui. Se não encontrar, confira a caixa de spam.</p>
+      <button class="lbtn" type="button" id="lVerifOk">Já confirmei</button>
+      <p class="lswap"><button class="lk b" type="button" id="lVerifRe">Reenviar e-mail</button> · <button class="lk" type="button" id="lVerifSair">Usar outra conta</button></p>
+    </div>
+    <div class="lor" id="lOr">ou</div>
+    <button class="gbtn" id="gLogin" type="button"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google</button>
+  </div>
+</div>
+
+<div class="app" id="app" hidden>
+<aside class="side">
+  <div class="brand"><span class="logo"><svg class="flogo sm" viewBox="0 0 100 100" aria-hidden="true"><path fill="#f4f4f6" d="M24 12H88L80 32H38V82Q38 90 30 90H26Q18 90 18 82V18Q18 12 24 12Z"/><path fill="#f4f4f6" d="M38 42H62L59.2 49H38Z"/><path fill="#f5c443" d="M38 49H76L70 64H38Z"/></svg></span><span>Finly</span></div>
+  <button class="nav" data-g="inicio" title="Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Início</span></button>
+  <button class="nav" data-g="relatorios" title="Relatórios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg><span>Relatórios</span></button>
+  <button class="nav" data-g="pagamentos" title="Pagamentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><span>Pagamentos</span></button>
+  <button class="nav" data-g="patrimonio" title="Patrimônio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg><span>Patrimônio</span></button>
+  <div class="grow"></div>
+  <button class="nav" data-v="config" title="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Configurações</span></button>
+  <div class="who" id="who"></div>
+  <div class="sync"><span class="dot" id="dot"></span><span id="status">Conectando…</span></div>
+</aside>
+
+<div class="content">
+  <header class="top">
+    <h1 id="vtitle">Início</h1>
+    <div class="month"><button id="prev" aria-label="Mês anterior">‹</button><b id="mlabel">—</b><button id="next" aria-label="Próximo mês">›</button></div>
+    <button class="btn add" id="addTop">+ Novo lançamento</button>
+    <div class="mobsync"><span class="dot" id="dot2"></span><span id="status2">Conectando…</span><span class="sp"></span></div>
+    <button class="gear" data-v="config" aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </header>
+  <div class="subnav" id="subnav" hidden></div>
+
+  <section id="v-geral">
+    <div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="card kpi"><span>Entradas do mês</span><div class="v pos" id="kRec">R$ 0,00</div><small id="kRecSub">&nbsp;</small></div>
+      <div class="card kpi"><span>Saídas do mês</span><div class="v neg" id="kDesp">R$ 0,00</div><small id="kDespSub">&nbsp;</small></div>
+      <div class="card kpi main"><span>Resultado do mês</span><div class="v" id="kRes">R$ 0,00</div><small id="kTaxa">&nbsp;</small></div>
+    </div>
+    <div class="card guia" id="guia" hidden><div class="ch"><h2>Primeiros passos <span class="sub" id="guiaN" style="margin:0;font-weight:400"></span></h2><button class="lk2" id="guiaX">Ocultar</button></div><div id="guiaList"></div></div>
+    <div class="card prox" id="proxCard" hidden><div class="ch"><h2>Próximos pagamentos</h2><a data-go="faturas">Ver faturas</a></div><div id="proxList"></div></div>
+    <div class="g2">
+      <div class="card"><h2 id="c1t">Resultado do mês, dia a dia</h2><p class="sub">Entradas menos saídas, somadas desde o dia 1</p><div class="fig" id="fig1"><svg id="svg1"></svg></div></div>
+      <div class="card"><div class="ch"><h2>Despesas por categoria</h2><a data-go="relatorios">Relatórios</a></div><p class="sub" id="catSub">No mês selecionado</p><div id="topCats"></div></div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="ch"><h2>Últimos 6 meses</h2><div class="legend"><span><i style="background:var(--pos)"></i>Receitas</span><span><i style="background:var(--neg)"></i>Despesas</span></div></div><p class="sub">Transferências entre suas contas não entram aqui</p><div class="fig" id="fig2"><svg id="svg2"></svg></div></div>
+      <div class="card"><div class="ch"><h2>Lançamentos recentes</h2></div><p class="sub">Do mês selecionado</p><div id="recent"></div></div>
+    </div>
+  </section>
+
+  <section id="v-contas" hidden>
+    <div class="card notice" id="semConta" hidden><span id="semContaTxt"></span><span style="display:flex;gap:8px;flex-wrap:wrap"><select id="semContaSel"></select><button class="btn" id="semContaBtn">Mover</button></span></div>
+    <div class="accts" id="accts"></div>
+    <div class="card" id="quickCard" style="margin-top:14px" hidden><h2>Bancos populares</h2><p class="sub">Toque para adicionar. Nos cartões, use “Configurar” para informar o dia de fechamento, o vencimento e o limite.</p><div class="quick" id="quick"></div></div>
+  </section>
+
+  <section id="v-guardado" hidden>
+    <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(13em,1fr))">
+      <div class="card kpi main"><span>Total nas caixinhas</span><div class="v" id="gTot">R$ 0,00</div><small id="gTotSub">&nbsp;</small></div>
+      <div class="card kpi"><span>Rendimento este mês</span><div class="v pos" id="gRend">R$ 0,00</div><small id="gRend12">&nbsp;</small></div>
+      <div class="card kpi"><span>Reserva de emergência</span><div class="v" id="gCob">—</div><small id="gCobSub">&nbsp;</small></div>
+    </div>
+    <div class="accts" id="caixas"></div>
+    <div class="card" id="gQuickCard" style="margin-top:14px"><h2>Ideias de caixinhas</h2><p class="sub">Toque para criar já com o nome. Você define a meta e o prazo.</p><div class="quick" id="gQuick"></div></div>
+    <div class="card" id="gChartCard" style="margin-top:14px"><h2 id="g3t">Evolução do guardado</h2><p class="sub">Total nas caixinhas no fim de cada mês</p><div class="fig" id="fig3"><svg id="svg3"></svg></div></div>
+  </section>
+
+  <section id="v-faturas" hidden>
+    <div class="chips" id="fatCards"></div>
+    <div class="card notice" id="fatCfg" hidden><span id="fatCfgTxt"></span><button class="btn" id="fatCfgBtn">Configurar cartão</button></div>
+    <div class="card" id="fatListaCard">
+      <div class="ch fat-cab"><h2>Faturas <span class="sub" id="fatQtd" style="margin:0;font-weight:400"></span></h2><button class="btn" id="fatNova" type="button">+ Nova fatura</button></div>
+      <div class="fat-lista" id="fatLista"></div>
+    </div>
+  </section>
+
+  <section id="v-fixos" hidden>
+    <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(13em,1fr))">
+      <div class="card kpi main"><span>Despesas fixas por mês</span><div class="v" id="xDesp">R$ 0,00</div><small id="xDespSub">&nbsp;</small></div>
+      <div class="card kpi"><span>Receitas fixas por mês</span><div class="v pos" id="xRec">R$ 0,00</div><small id="xRecSub">&nbsp;</small></div>
+      <div class="card kpi"><span>Próximo lançamento</span><div class="v" id="xProx" style="font-size:20px">—</div><small id="xProxSub">&nbsp;</small></div>
+    </div>
+    <div class="card"><div class="ch" style="margin-bottom:6px"><h2>Fixos e assinaturas</h2><button class="btn" id="xAdd">+ Nova recorrência</button></div>
+      <p class="sub">Cada item aparece sozinho nos lançamentos todo mês, no dia escolhido. Para pular um mês, é só excluir o lançamento daquele mês.</p>
+      <div id="xList"></div></div>
+    <div class="card" style="margin-top:14px"><h2>Ideias para cadastrar</h2><p class="sub">Toque para preencher com o nome. Você ajusta valor, dia e conta.</p><div class="quick" id="xQuick"></div></div>
+  </section>
+
+  <section id="v-fundos" hidden>
+    <div class="kpis">
+      <div class="card kpi main"><span>Valor atual da carteira</span><div class="v" id="fV">R$ 0,00</div><small id="fVSub">&nbsp;</small></div>
+      <div class="card kpi"><span>Investido</span><div class="v" id="fI">R$ 0,00</div><small id="fISub">&nbsp;</small></div>
+      <div class="card kpi"><span>Resultado</span><div class="v" id="fR">—</div><small id="fRSub">Valor atual menos investido</small></div>
+      <div class="card kpi"><span>Dividendos (12 meses)</span><div class="v pos" id="fD">R$ 0,00</div><small id="fDSub">&nbsp;</small></div>
+    </div>
+    <div class="card">
+      <div class="ch" style="margin-bottom:12px"><h2>Minha carteira</h2><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="fiiRef">Atualizar cotações</button><button class="btn" id="fiiAdd">+ Registrar compra</button></span></div>
+      <div class="scroll fii-tab"><table class="fii"><thead><tr><th>Fundo</th><th class="n">Cotas</th><th class="n">Preço médio</th><th class="n">Custo</th><th class="n">Cotação</th><th class="n">Valor atual</th><th class="n">Resultado</th><th class="n">Peso</th></tr></thead><tbody id="fiiBody"></tbody></table></div>
+      <div class="fii-cards" id="fiiCards"></div>
+      <p class="sub" id="fiiSrc" style="margin:10px 0 0"></p>
+    </div>
+    <div class="card" style="margin-top:14px" id="fDivCard"><h2 id="f4t">Dividendos por mês</h2><p class="sub">Rendimentos dos fundos recebidos nos últimos 12 meses</p><div class="fig" id="fig4"><svg id="svg4"></svg></div></div>
+  </section>
+
+  <section id="v-config" hidden>
+    <div class="cfg">
+      <div class="card"><h2>Sua conta</h2><p class="sub" id="cfgWho">&nbsp;</p>
+        <label class="fl">Seu nome como aparece nos extratos<input id="pNome" placeholder="Ex.: Bruno Forato" autocomplete="name"></label>
+        <p class="sub" style="margin:8px 0 0">Ajuda o Finly a reconhecer Pix e transferências feitos para você mesmo ao importar extratos.</p>
+        <div class="senha-cfg" id="cfgSenhaCriar" hidden>
+          <h3>Entrar também com e-mail e senha</h3>
+          <p class="sub">Sua conta usa o Google. Crie uma senha para entrar com <b id="cfgSenhaEmail"></b> mesmo sem o Google.</p>
+          <form id="cfgSenhaForm" class="senha-form" novalidate>
+            <input id="cfgSenha1" type="password" placeholder="nova senha" autocomplete="new-password">
+            <input id="cfgSenha2" type="password" placeholder="confirmar senha" autocomplete="new-password">
+            <button class="btn" type="submit">Criar senha</button>
+          </form>
+          <p class="sub" style="margin:6px 0 0">Mínimo de 8 caracteres, com letra e número.</p>
+        </div>
+        <div class="senha-cfg" id="cfgSenhaTrocar" hidden>
+          <h3>Senha</h3>
+          <p class="sub">Para trocar a senha, enviamos um link seguro para o seu e-mail.</p>
+          <button class="btn ghost" type="button" id="cfgSenhaLink">Enviar link para trocar a senha</button>
+        </div>
+        <p class="sub" id="cfgSenhaMsg" style="margin:8px 0 0"></p></div>
+      <div class="card"><h2 id="fiiTokS">Cotações dos fundos (brapi)</h2><p class="sub">Para mostrar o valor real dos seus fundos imobiliários.</p>
+      
+        <ol style="padding-left:20px;margin:8px 0">
+          <li>Crie uma conta grátis em <a href="https://brapi.dev" target="_blank" rel="noopener">brapi.dev</a> (API brasileira de cotações da B3).</li>
+          <li>No painel deles, abra <b>Chaves de API</b> e copie a sua chave.</li>
+          <li>Cole abaixo. Ela fica guardada só na sua conta do Finly.</li></ol>
+        <label style="display:grid;gap:5px;font-size:13px;font-weight:500">Chave da brapi<input id="fiiTok" type="password" autocomplete="off" placeholder="Cole a chave aqui"></label>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center"><button class="btn" id="fiiTokGo" type="button">Salvar e testar</button><span id="fiiTokMsg" style="font-size:13px"></span></div>
+      </div>
+      <div class="card"><h2>Categorias</h2><p class="sub">As padrão não podem ser removidas. As suas aparecem em todos os lançamentos.</p>
+        <div class="seg" id="catTipo" style="grid-template-columns:1fr 1fr;margin-bottom:10px"><button type="button" class="d" data-t="d" aria-pressed="true">Despesas</button><button type="button" class="r" data-t="r" aria-pressed="false">Receitas</button></div>
+        <div class="quick" id="catList"></div>
+        <form id="catForm" style="display:flex;gap:8px;margin-top:12px"><input id="catNova" maxlength="30" placeholder="Nova categoria (ex.: Pets)"><button class="btn" type="submit">Adicionar</button></form></div>
+      <div class="card"><h2>Seus dados</h2><p class="sub">Importe extratos do banco ou baixe uma cópia de tudo (backup).</p>
+        <div class="cfgbtns"><button class="btn ghost" id="cfgImp">Importar extrato</button><button class="btn ghost" id="cfgCsv">Exportar backup (CSV)</button><button class="btn ghost" id="cfgGuia">Mostrar primeiros passos</button></div></div>
+      <div class="card"><h2>Aplicativo</h2><p class="sub">Instale o Finly no PC ou no celular, com ícone próprio.</p>
+        <div class="cfgbtns"><button class="btn ghost" id="inst2" hidden>Instalar aplicativo</button><button class="btn ghost sair" id="logout">Sair da conta</button></div></div>
+      <div class="card perigo"><h2>Apagar todos os dados</h2><p class="sub">Apaga lançamentos, bancos, cartões, faturas, fixos, caixinhas, fundos, limites e categorias. Seu login continua funcionando e o Finly fica vazio, como novo.</p>
+        <div class="cfgbtns"><button class="btn danger" id="cfgApagar" type="button">Apagar todos os meus dados</button></div></div>
+    </div>
+  </section>
+
+  <section id="v-relatorios" hidden>
+    <div class="chips" id="relPeriodo"><button data-meses="6" aria-pressed="true">Últimos 6 meses</button><button data-meses="12" aria-pressed="false">Últimos 12 meses</button></div>
+    <div class="kpis">
+      <div class="card kpi main"><span>Gasto médio por mês</span><div class="v" id="relMedia">R$ 0,00</div><small id="relMediaSub">&nbsp;</small></div>
+      <div class="card kpi"><span>Mês com mais gastos</span><div class="v" id="relPico">—</div><small id="relPicoSub">&nbsp;</small></div>
+      <div class="card kpi"><span>Fixos e assinaturas</span><div class="v" id="relFixos">R$ 0,00</div><small id="relFixosSub">&nbsp;</small></div>
+      <div class="card kpi"><span>Guardado + investido</span><div class="v pos" id="relPatr">R$ 0,00</div><small id="relPatrSub">&nbsp;</small></div>
+    </div>
+    <div class="g2">
+      <div class="card"><h2>Gastos por mês</h2><p class="sub">Todas as despesas do mês. A linha tracejada é a média.</p><div class="fig" id="fig5"><svg id="svg5"></svg></div></div>
+      <div class="card"><h2>Onde você mais gasta</h2><p class="sub" id="relCatSub">No período</p><div id="relCats"></div></div>
+    </div>
+    <div class="g2 rel-g2">
+      <div class="card"><div class="ch"><h2>Guardado e investido</h2><div class="legend"><span><i style="background:var(--pos)"></i>Caixinhas</span><span><i style="background:#7c8cff"></i>Fundos</span></div></div><p class="sub">Quanto você tinha no fim de cada mês</p><div class="fig" id="fig6"><svg id="svg6"></svg></div></div>
+      <div class="card"><h2>Faturas por cartão</h2><p class="sub">Valor de cada fatura, pelo mês de vencimento</p><div class="scroll"><table class="rel-fat"><thead id="relFatCab"></thead><tbody id="relFatCorpo"></tbody></table></div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h2>Limites de gasto por categoria</h2><p class="sub" id="orcSub">Digite um valor para definir o limite do mês. Os gastos são do mês atual.</p><div id="orcList"></div></div>
+  </section>
+</div>
+
+<nav class="tabs">
+  <button class="tab" data-g="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Início</button>
+  <button class="tab" data-g="relatorios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>Relatórios</button>
+  <button class="tab plus" id="addTab" aria-label="Novo lançamento"><span>+</span></button>
+  <button class="tab" data-g="pagamentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Pagamentos</button>
+  <button class="tab" data-g="patrimonio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg>Patrimônio</button>
+</nav>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+    <h3 id="dlgT">Novo lançamento</h3>
+    <form id="form" autocomplete="off">
+      <div class="seg full" id="tipo" style="grid-template-columns:1fr 1fr 1fr"><button type="button" class="d" data-t="d" aria-pressed="true">Despesa</button><button type="button" class="r" data-t="r" aria-pressed="false">Receita</button><button type="button" class="t" data-t="t" aria-pressed="false">Transferência</button></div>
+      <label class="full">Valor<input id="fValor" class="big" inputmode="decimal" placeholder="R$ 0,00" required></label>
+      <label class="full">Descrição<input id="fDesc" maxlength="80" placeholder="Ex.: Supermercado"></label>
+      <label id="wConta">Conta ou cartão<select id="fConta"></select></label>
+      <label id="wCat">Categoria<select id="fCat"></select></label>
+      <div class="full" id="fPagW" hidden><span style="font-size:13px;color:var(--mute);font-weight:500">Pagamento</span><div class="seg" id="fPag" style="grid-template-columns:1fr 1fr;margin-top:5px"><button type="button" data-p="credito" aria-pressed="true">Crédito</button><button type="button" data-p="debito" aria-pressed="false">Débito</button></div><p id="fPagH" style="margin:6px 0 0;font-size:12px;color:var(--mute)"></p></div>
+      <details class="full fmore" id="fMore" hidden><summary>Mais opções <span>(parcelar, repetir todo mês)</span></summary>
+        <div class="fmore-in"><label id="wParc" hidden>Parcelas<select id="fParc"></select></label>
+        <label class="chk" id="wRep" hidden><input type="checkbox" id="fRep"><span>Repetir todo mês (assinatura ou conta fixa)</span></label></div></details>
+      <label id="wDe" hidden>De<select id="fDe"></select></label>
+      <label id="wPara" hidden>Para<select id="fPara"></select></label>
+      <label class="full">Data<input id="fData" type="date" required></label>
+      <div class="full row-btns"><button type="button" class="btn danger" id="fDel" hidden>Excluir</button><span class="sp msg" id="fmsg"></span><button type="button" class="btn ghost" id="fCancel">Cancelar</button><button class="btn" id="fSave" type="submit">Salvar</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="sheet" id="cSheet" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="cT">
+    <h3 id="cT">Nova conta</h3>
+    <form id="cForm" autocomplete="off">
+      <label class="full">Nome<input id="cNome" maxlength="40" placeholder="Ex.: Nubank" required></label>
+      <label>Banco<select id="cBanco"></select></label>
+      <label>Tipo<select id="cTipo"></select></label>
+      <label class="full" id="cDebW" hidden>Também funciona no débito?<select id="cDeb"></select></label>
+      <label class="cardf" hidden>Dia de fechamento<input id="cFecha" inputmode="numeric" placeholder="Ex.: 3"></label>
+      <label class="cardf" hidden>Dia de vencimento<input id="cVence" inputmode="numeric" placeholder="Ex.: 10"></label>
+      <label class="cardf full" hidden>Limite (opcional)<input id="cLim" inputmode="decimal" placeholder="Ex.: 5.000,00"></label>
+      <label class="full"><span id="cSalLbl">Saldo atual (hoje)</span><input id="cSaldo" inputmode="decimal" placeholder="0,00"></label>
+      <p class="sub full" id="cSalHelp" style="margin:-4px 0 0;font-size:13px;color:var(--mute)">Quanto tem na conta agora. Pode ser negativo (ex.: -150,00).</p>
+      <div class="full row-btns"><button type="button" class="btn danger" id="cDel" hidden>Excluir</button><span class="sp msg" id="cmsg"></span><button type="button" class="btn ghost" id="cCancel">Cancelar</button><button class="btn" type="submit">Salvar</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="sheet" id="iSheet" hidden>
+  <div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="iT">
+    <h3 id="iT">Importar extrato</h3>
+    <div class="body" id="imp1">
+      <div style="display:grid;gap:12px">
+        <label style="display:grid;gap:5px;font-size:13px;color:var(--mute);font-weight:500">Arquivo do banco (.ofx ou .csv)<input id="iFile" type="file" accept=".ofx,.csv,.txt,.qfx" style="padding:9px 10px;height:auto"></label>
+        <label style="display:grid;gap:5px;font-size:13px;color:var(--mute);font-weight:500">De qual conta é este extrato?<select id="iConta"></select></label>
+        <details class="help"><summary>Como baixar o extrato do Nubank, Inter e BB</summary>
+          <ul>
+            <li><b>Nubank (conta):</b> no app, abra a área da conta → extrato → opção de exportar/enviar extrato e escolha <b>OFX</b> (ou CSV).</li>
+            <li><b>Nubank (cartão):</b> no app, abra a fatura → exportar fatura (CSV). Crie uma conta do tipo “Cartão de crédito” para ela.</li>
+            <li><b>Inter:</b> no app, Extrato → ícone de exportar/compartilhar → escolha o período e o formato <b>OFX</b> ou CSV.</li>
+            <li><b>Banco do Brasil:</b> no app ou no site, Extrato → salvar/exportar → formato <b>OFX</b> (às vezes chamado “Money”) ou CSV.</li>
+            <li>Prefira <b>OFX</b>: ele traz o saldo informado pelo banco e evita duplicados. Os nomes dos menus podem mudar com as atualizações dos apps.</li>
+          </ul></details>
+        <div class="msg" id="imsg1"></div>
+      </div>
+      <div class="row-btns" style="margin-top:14px"><span class="sp"></span><button type="button" class="btn ghost" id="iCancel1">Cancelar</button><button type="button" class="btn" id="iNext">Continuar</button></div>
+    </div>
+    <div class="body" id="imp2" hidden>
+      <div class="sumline" id="iSum"></div>
+      <label class="chk" id="iSaldoWrap" hidden style="margin-top:10px"><input type="checkbox" id="iSaldo" checked><span id="iSaldoTxt"></span></label>
+      <div class="implist" id="iList"></div>
+      <p class="sub" style="font-size:12px;color:var(--mute);margin:0">Revise as categorias e transferências antes de confirmar. Lançamentos desmarcados não serão importados.</p>
+      <div class="row-btns" style="margin-top:12px"><button type="button" class="btn ghost" id="iBack">Voltar</button><span class="sp msg" id="imsg2"></span><button type="button" class="btn" id="iGo">Importar</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="rSheet" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="rT">
+    <h3 id="rT">Nova caixinha</h3>
+    <form id="rForm" autocomplete="off">
+      <label class="full">Nome<input id="rNome" maxlength="40" placeholder="Ex.: Reserva de emergência" required></label>
+      <div class="full"><span style="font-size:13px;color:var(--mute);font-weight:500">Ícone</span><div class="icopick" id="rIco"></div></div>
+      <label>Meta (opcional)<input id="rMeta" inputmode="decimal" placeholder="Ex.: 12.000,00"></label>
+      <label>Prazo (opcional)<input id="rPrazo" type="month"></label>
+      <label>Fica no banco<select id="rOrigem"></select></label>
+      <label>Valor guardado hoje<input id="rSaldo" inputmode="decimal" placeholder="0,00"></label>
+      <label class="chk full"><input type="checkbox" id="rEmerg"><span>Esta é minha reserva de emergência</span></label>
+      <div class="full row-btns"><button type="button" class="btn danger" id="rDel" hidden>Excluir</button><span class="sp msg" id="rmsg"></span><button type="button" class="btn ghost" id="rCancel">Cancelar</button><button class="btn" type="submit">Salvar</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="sheet" id="mSheet" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mT">
+    <h3 id="mT">Guardar</h3>
+    <form id="mForm" autocomplete="off">
+      <div class="seg full" id="mModo" style="grid-template-columns:1fr 1fr 1fr"><button type="button" data-m="g" class="r" aria-pressed="true">Guardar</button><button type="button" data-m="s" class="d" aria-pressed="false">Resgatar</button><button type="button" data-m="y" aria-pressed="false">Rendimento</button></div>
+      <label class="full"><span id="mValLbl">Valor</span><input id="mValor" class="big" inputmode="decimal" placeholder="R$ 0,00" required></label>
+      <p class="full" id="mHelp" style="margin:-4px 0 0;font-size:13px;color:var(--mute)"></p>
+      <label id="mContaW">Conta<select id="mConta"></select></label>
+      <label>Data<input id="mData" type="date" required></label>
+      <div class="full row-btns"><span class="sp msg" id="mmsg"></span><button type="button" class="btn ghost" id="mCancel">Cancelar</button><button class="btn" type="submit" id="mGo">Confirmar</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="sheet" id="aSheet" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="aT">
+    <h3 id="aT">Registrar compra</h3>
+    <form id="aForm" autocomplete="off">
+      <div class="seg full" id="aModo" style="grid-template-columns:1fr 1fr 1fr"><button type="button" data-m="c" class="r" aria-pressed="true">Compra</button><button type="button" data-m="v" class="d" aria-pressed="false">Venda</button><button type="button" data-m="e" aria-pressed="false">Corrigir</button></div>
+      <label class="full">Fundo (código)<input id="aTick" list="aList" maxlength="8" placeholder="Ex.: MXRF11" style="text-transform:uppercase" required><datalist id="aList"></datalist></label>
+      <label><span id="aQtdL">Cotas</span><input id="aQtd" inputmode="numeric" placeholder="0" required></label>
+      <label><span id="aPrL">Preço por cota</span><input id="aPreco" inputmode="decimal" placeholder="0,00" required></label>
+      <label id="aDataW">Data<input id="aData" type="date"></label>
+      <label id="aContaW">Conta<select id="aConta"></select></label>
+      <label class="chk full" id="aMovW"><input type="checkbox" id="aMov" checked><span id="aMovT">Descontar o valor da conta</span></label>
+      <p class="full" id="aHelp" style="margin:-4px 0 0;font-size:13px;color:var(--mute)"></p>
+      <div class="full row-btns"><button type="button" class="btn danger" id="aDel" hidden>Remover fundo</button><span class="sp msg" id="amsg"></span><button type="button" class="btn ghost" id="aCancel">Cancelar</button><button class="btn" type="submit" id="aGo">Salvar</button></div>
+    </form>
+  </div>
+</div>
+
+
+<div class="sheet" id="fdSheet" hidden>
+  <div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="fdT">
+    <div class="fd-cab">
+      <div><h3 id="fdT">Fatura</h3><small id="fdCartao"></small></div>
+      <button class="fd-x" type="button" id="fdFechar" aria-label="Fechar">×</button>
+    </div>
+    <div class="body">
+      <div class="fd-resumo">
+        <div class="fd-total"><span>Valor total</span><b id="fdValor">R$ 0,00</b><span class="fstat" id="fdStatus">—</span></div>
+        <dl class="fd-datas">
+          <dt>Fecha em</dt><dd id="fdFecha">—</dd>
+          <dt>Vence em</dt><dd id="fdVence">—</dd>
+          <dt>Já pago</dt><dd id="fdPago">—</dd>
+          <dt>Falta pagar</dt><dd id="fdFalta">—</dd>
+        </dl>
+      </div>
+      <div class="fd-acoes"><button class="btn" id="fatPagar">Pagar fatura</button><button class="btn ghost" id="fatDesfazer" hidden>Desfazer pagamento</button><button class="btn ghost" id="fatAdd">+ Adicionar compra</button><button class="btn ghost" id="fatCfg2">Configurar cartão</button></div>
+      <div class="fd-limite" id="fdLimite"><div class="lim-row"><span id="fatLimSub">&nbsp;</span></div><div class="bar lim"><i id="fatLimBar"></i></div><div class="lim-row"><span>Usado <b id="fatUsado">—</b></span><span>Disponível <b id="fatDisp">—</b></span></div></div>
+      <div class="ch fd-tit"><h4 id="fatItensT">Compras e gastos</h4><span class="sub" id="fatItensN" style="margin:0"></span></div>
+      <div class="fd-itens" id="fatItens"></div>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="nfSheet" hidden>
+  <div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="nfT">
+    <div class="fd-cab">
+      <div><h3 id="nfT">Nova fatura</h3><small>Informe o cartão e as compras que aparecem na fatura do app do banco.</small></div>
+      <button class="fd-x" type="button" id="nfFechar" aria-label="Fechar">×</button>
+    </div>
+    <form id="nfForm" class="body" autocomplete="off" novalidate>
+      <div class="nf-campos">
+        <label>Cartão<select id="nfCartao"></select></label>
+        <label id="nfBancoW" hidden>Banco<select id="nfBanco"></select></label>
+        <label id="nfNomeW" hidden>Nome do cartão<input id="nfNome" maxlength="40" placeholder="Ex.: Cartão Nubank"></label>
+        <label id="nfFechaW" hidden>Dia de fechamento<input id="nfFecha" inputmode="numeric" placeholder="Ex.: 3"></label>
+        <label id="nfVenceW" hidden>Dia de vencimento<input id="nfVence" inputmode="numeric" placeholder="Ex.: 10"></label>
+        <label>Mês da fatura<select id="nfMes"></select></label>
+      </div>
+      <div class="ch fd-tit"><h4>Compras e gastos</h4><span class="sub" id="nfQtd" style="margin:0"></span></div>
+      <div class="nf-linha titulos"><span>Descrição</span><span>Valor</span><span>Parcela</span><span>Categoria</span><span></span></div>
+      <div id="nfItens"></div>
+      <button type="button" class="addacct nf-mais" id="nfMais">+ Adicionar outra compra</button>
+      <p class="sub nf-dica">Compra parcelada: em “Parcela”, escreva como aparece na fatura (ex.: <b>3/10</b>) e o valor da parcela. As próximas parcelas entram sozinhas nas faturas seguintes.</p>
+      <div class="row-btns nf-rodape"><span class="nf-total">Total <b id="nfTotal">R$ 0,00</b></span><span class="sp msg" id="nfMsg"></span><button type="button" class="btn ghost" id="nfCancelar">Cancelar</button><button class="btn" type="submit">Salvar fatura</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="sheet" id="zSheet" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="zT">
+    <h3 id="zT">Apagar todos os dados?</h3>
+    <form id="zForm" autocomplete="off">
+      <div class="full zresumo" id="zResumo"></div>
+      <p class="full zaviso">Isso <b>não pode ser desfeito</b>. Se quiser guardar uma cópia, cancele e use “Exportar backup (CSV)” antes.</p>
+      <label class="full">Para confirmar, digite APAGAR<input id="zConfirma" autocapitalize="characters" placeholder="APAGAR"></label>
+      <div class="full row-btns"><span class="sp msg" id="zMsg"></span><button type="button" class="btn ghost" id="zCancelar">Cancelar</button><button class="btn danger" type="submit" id="zGo" disabled>Apagar tudo</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="sheet" id="pSheet" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pT">
+    <h3 id="pT">Pagar fatura</h3>
+    <form id="pForm" autocomplete="off">
+      <label class="full">Valor<input id="pValor" class="big" inputmode="decimal" required></label>
+      <label>Data<input id="pData" type="date"></label>
+      <p class="full" id="pHelp" style="margin:-4px 0 0;font-size:13px;color:var(--mute)"></p>
+      <div class="full row-btns"><span class="sp msg" id="pmsg"></span><button type="button" class="btn ghost" id="pCancel">Cancelar</button><button class="btn" type="submit">Marcar como paga</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="sheet" id="xSheet" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="xT">
+    <h3 id="xT">Nova recorrência</h3>
+    <form id="xForm" autocomplete="off">
+      <div class="seg full" id="xTipo" style="grid-template-columns:1fr 1fr"><button type="button" class="d" data-t="d" aria-pressed="true">Despesa</button><button type="button" class="r" data-t="r" aria-pressed="false">Receita</button></div>
+      <label class="full">Descrição<input id="xDesc" maxlength="60" placeholder="Ex.: Netflix" required></label>
+      <label>Valor<input id="xValor" inputmode="decimal" placeholder="0,00" required></label>
+      <label>Todo dia<input id="xDia" inputmode="numeric" placeholder="Ex.: 15" required></label>
+      <label>Conta ou cartão<select id="xConta"></select></label>
+      <label>Categoria<select id="xCat"></select></label>
+      <div class="full" id="xPagW" hidden><div class="seg" id="xPag" style="grid-template-columns:1fr 1fr"><button type="button" data-p="credito" aria-pressed="true">Crédito</button><button type="button" data-p="debito" aria-pressed="false">Débito</button></div></div>
+      <label>Começa em<input id="xIni" type="month" required></label>
+      <label>Termina em (opcional)<input id="xFim" type="month"></label>
+      <label class="chk full"><input type="checkbox" id="xAtivo" checked><span>Ativa (desmarque para pausar)</span></label>
+      <div class="full row-btns"><button type="button" class="btn danger" id="xDel" hidden>Excluir</button><span class="sp msg" id="xmsg"></span><button type="button" class="btn ghost" id="xCancel">Cancelar</button><button class="btn" type="submit">Salvar</button></div>
+    </form>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Como publicar — Finly</title>
+<style>
+body{margin:0;background:#f3f4f6;color:#111827;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 18px 64px}
+h1{font-size:30px;line-height:1.15;margin:0 0 8px}h2{font-size:20px;margin:0 0 8px}
+.lead{color:#4b5563;margin:0 0 24px}
+.step{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#163a8a;color:#fff;font-weight:700;font-size:14px;margin-right:8px}
+ol,ul{padding-left:22px;margin:8px 0}li{margin:4px 0}
+code,pre{background:#eef2ff;border-radius:6px;font:14px ui-monospace,Consolas,monospace}code{padding:1px 6px}
+pre{padding:12px;overflow-x:auto;white-space:pre}
+.tip{background:#ecfdf5;border-left:4px solid #05804f;padding:10px 14px;border-radius:6px;margin:10px 0}
+.warn{background:#fef2f2;border-left:4px solid #c8283a;padding:10px 14px;border-radius:6px;margin:10px 0}
+b{font-weight:600}
+</style></head><body><main>
+<h1>Finly: como publicar</h1>
+<p class="lead">Leva uns 20 minutos, uma vez só. Tudo é gratuito (plano Spark do Firebase) e não pede cartão de crédito.</p>
+
+<div class="step"><h2><span class="n">1</span>Criar o projeto no Firebase</h2>
+<ol><li>Acesse <a href="https://console.firebase.google.com">console.firebase.google.com</a> e entre com sua conta Google.</li>
+<li>Clique em <b>Criar projeto</b> (ou "Adicionar projeto"), dê o nome <code>finly</code> e avance. O Google Analytics pode ser desativado.</li>
+<li>Anote o <b>ID do projeto</b> (aparece embaixo do nome, algo como <code>finly-1a2b3</code>).</li></ol></div>
+
+<div class="step"><h2><span class="n">2</span>Criar o banco de dados</h2>
+<ol><li>No menu da esquerda: <b>Criação → Firestore Database → Criar banco de dados</b>.</li>
+<li>Local: escolha <b>southamerica-east1 (São Paulo)</b>. Modo: <b>produção</b>.</li>
+<li>Abra a aba <b>Regras</b>, apague o que estiver lá, cole o conteúdo abaixo e clique em <b>Publicar</b>:</li></ol>
+<pre>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}</pre>
+<p>Essas regras garantem que cada conta só veja os próprios dados.</p></div>
+
+<div class="step"><h2><span class="n">3</span>Ativar o login</h2>
+<ol><li>Menu: <b>Criação → Authentication → Vamos começar</b>.</li>
+<li>Na aba <b>Método de login</b>, ative <b>Google</b> (escolha seu e-mail de suporte e salve).</li>
+<li>Ative também <b>E-mail/senha</b> (só a primeira chave) e salve.</li></ol></div>
+
+<div class="step"><h2><span class="n">4</span>Ligar o app ao seu projeto</h2>
+<ol><li>Clique na engrenagem ⚙ ao lado de "Visão geral do projeto" → <b>Configurações do projeto</b>.</li>
+<li>Em <b>Seus apps</b>, clique no ícone <b>&lt;/&gt;</b> (Web), dê um apelido (ex.: <code>finly-web</code>) e clique em <b>Registrar app</b>.</li>
+<li>Vai aparecer um bloco <code>const firebaseConfig = { ... }</code>. Copie os valores.</li>
+<li>Abra o arquivo <code>public/config.js</code> no Bloco de Notas e substitua os valores de exemplo pelos seus. Salve.</li></ol>
+<div class="tip">Esses valores não são senha: podem ficar no site. Quem protege os dados são as regras do passo 2.</div></div>
+
+<div class="step"><h2><span class="n">5</span>Colocar o app no ar</h2>
+<p>Escolha <b>uma</b> das opções:</p>
+<p><b>Opção A: Firebase Hosting (recomendada, tudo no mesmo lugar)</b></p>
+<ol><li>Instale o <a href="https://nodejs.org">Node.js</a> (versão LTS) no seu PC.</li>
+<li>Abra o terminal (Windows: "Prompt de Comando") dentro da pasta <code>finly</code> e rode, um de cada vez:</li></ol>
+<pre>npm install -g firebase-tools</pre>
+<pre>firebase login</pre>
+<pre>firebase deploy --only hosting</pre>
+<p>No final aparece o endereço do app: <code>https://finlyhub.web.app</code>.</p>
+<p><b>Opção B: sem instalar nada (Netlify)</b></p>
+<ol><li>Acesse <a href="https://app.netlify.com/drop">app.netlify.com/drop</a>, crie uma conta grátis e <b>arraste a pasta <code>public</code></b> para a página.</li>
+<li>Você recebe um endereço como <code>https://nome-aleatorio.netlify.app</code> (dá para mudar o nome em Site settings).</li>
+<li>No Firebase: <b>Authentication → Configurações → Domínios autorizados → Adicionar domínio</b> e cole <code>nome-aleatorio.netlify.app</code>. Sem isso, o login não funciona.</li></ol></div>
+
+<div class="step"><h2><span class="n">6</span>Instalar no PC e no celular</h2>
+<ul><li><b>PC (Chrome ou Edge):</b> abra o endereço, faça login e clique em <b>Instalar aplicativo</b> no menu lateral (ou no ícone de instalar na barra de endereço).</li>
+<li><b>Android (Chrome):</b> abra o endereço → menu ⋮ → <b>Instalar app</b>.</li>
+<li><b>iPhone (Safari):</b> abra o endereço → botão <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>.</li></ul>
+<p>Entre com a <b>mesma conta</b> (Google ou e-mail/senha) em todos os aparelhos: os dados são os mesmos e sincronizam na hora. Sem internet, o app continua funcionando e envia as alterações quando a conexão volta.</p>
+<div class="warn">No iPhone, se o "Entrar com Google" não funcionar dentro do app instalado, use <b>e-mail e senha</b>. Crie a conta com e-mail uma vez e use a mesma nos outros aparelhos.</div></div>
+
+<div class="step"><h2><span class="n">7</span>Trazer os dados da versão antiga</h2>
+<ol><li>Na versão do Claude, vá em <b>Lançamentos → Exportar CSV</b>.</li>
+<li>No app novo, vá em <b>Lançamentos → Importar CSV</b> e escolha o arquivo. Lançamentos repetidos são ignorados.</li>
+<li>Os limites de orçamento precisam ser digitados de novo na tela <b>Orçamento</b>.</li></ol></div>
+
+<div class="step"><h2><span class="n">8</span>Contas e extratos (Nubank, Inter, BB)</h2>
+<ol><li>Em <b>Patrimônio → Contas</b>, toque em Nubank, Inter, Banco do Brasil (e nos cartões, se usar). Depois toque em <b>Configurar</b> e informe quanto tem hoje em cada uma.</li>
+<li>Em <b>Configurações</b> (engrenagem), preencha <b>Seu nome como aparece nos extratos</b>: ajuda o Finly a perceber Pix feitos para você mesmo.</li>
+<li>Baixe o extrato do banco em <b>OFX</b> (ou CSV) e toque em <b>Importar</b> no cartão da conta. O Finly reconhece o banco, sugere categorias e ignora o que já foi importado.</li>
+<li><b>Transferências entre suas contas</b> (ex.: Pix do BB para o Nubank) são reconhecidas quando você importa os extratos das duas contas: saída e entrada de mesmo valor, com até 3 dias de diferença, viram uma transferência só, que não conta como despesa nem receita.</li>
+<li>Pagamento de fatura do cartão também é transferência: da conta corrente para a conta “Cartão”.</li></ol></div>
+
+<div class="step"><h2><span class="n">9</span>Guardado (caixinhas)</h2>
+<ol><li>Em <b>Patrimônio → Caixinhas</b>, crie suas caixinhas (ex.: Reserva de emergência, Viagem) com <b>meta</b> e <b>prazo</b> opcionais, e informe quanto já tem guardado em cada uma.</li>
+<li><b>Guardar</b> e <b>Resgatar</b> movem dinheiro entre a conta (ex.: Nubank) e a caixinha. Não contam como despesa nem receita.</li>
+<li><b>Rendimento</b>: de vez em quando, digite o valor que o app do banco mostra na caixinha; a diferença entra como rendimento.</li>
+<li>Marque a reserva de emergência para ver <b>quantos meses de despesas ela cobre</b>.</li>
+<li>Ao importar o extrato do Nubank, linhas como “Dinheiro guardado” já vêm marcadas como transferência para a caixinha. Confira antes de confirmar.</li></ol></div>
+
+<div class="step"><h2><span class="n">10</span>Fundos imobiliários (Inter)</h2>
+<ol><li>Em <b>Patrimônio → Fundos</b>, toque em <b>+ Registrar compra</b>: código (ex.: MXRF11), cotas e preço. Deixe marcado “Descontar o valor da conta” e escolha o Inter.</li>
+<li>Para ver a <b>cotação real</b>: crie conta grátis em <a href="https://brapi.dev">brapi.dev</a>, copie sua chave em “Chaves de API” e cole em <b>Configurações → Cotações dos fundos</b>, depois toque em “Salvar e testar”.</li>
+<li>Dividendos que caem no Inter entram na categoria <b>Dividendos FII</b> ao importar o extrato.</li>
+<li>Compras de fundos são investimento, não gasto: entram como transferência do Inter para “Fundos imobiliários” e não afetam o resultado do mês.</li></ol></div>
+
+<div class="step"><h2><span class="n">11</span>Faturas, assinaturas e parcelas</h2>
+<ol><li><b>Faturas:</b> em Patrimônio → Contas, toque em “Configurar” no cartão e informe dia de fechamento, vencimento e limite. <b>Pagamentos → Faturas do cartão</b> mostra cada fatura, o que tem nela, o status e o botão “Pagar fatura”.</li>
+<li><b>Pagamentos → Fixos e assinaturas:</b> cadastre uma vez (ou marque “Repetir todo mês” ao lançar) e o Finly lança sozinho todo mês no dia escolhido. Para pular um mês, exclua o lançamento daquele mês.</li>
+<li><b>Parcelas:</b> ao lançar uma compra no crédito, escolha 2x, 3x… e as parcelas vão para as próximas faturas.</li>
+<li><b>Próximos pagamentos</b> aparecem no Início: faturas a vencer e contas fixas da semana.</li></ol></div>
+
+<div class="step"><h2>Para depois</h2>
+<ul><li><b>Backup:</b> de vez em quando, use Exportar CSV.</li>
+<li><b>Ao alterar arquivos do app:</b> abra <code>public/sw.js</code>, aumente o número em <code>finly-v18</code> (para <code>finly-v19</code>, e assim por diante) e publique de novo, para os aparelhos pegarem a versão nova.</li></ul></div>
+</main></body></html>

@@ -1,0 +1,2873 @@
+/* ==========================================================
+   Finly - estilos
+   Tema preto. Organizado por partes do app:
+   1. Cores e base
+   2. Estrutura (menu lateral, cabeçalho, abas)
+   3. Componentes (botões, cartões, campos, listas)
+   4. Telas (Início, Extrato, Contas, Caixinhas, Fundos, Faturas, Fixos, Configurações)
+   5. Janelas (formulários e importação)
+   6. Tela de login
+   7. Ajustes para telas menores (tablet e celular)
+   ========================================================== */
+
+
+/* ---------- 1. Cores e base ---------- */
+
+:root {
+  color-scheme: dark;
+  --bg: #0a0a0a;        /* fundo da página */
+  --card: #141414;      /* fundo dos cartões */
+  --ink: #f5f5f5;       /* texto principal */
+  --mute: #9a9a9a;      /* texto secundário */
+  --rule: #262626;      /* linhas e bordas */
+  --soft: #1c1c1c;      /* fundos suaves */
+  --acc: #fafafa;       /* destaque (branco) */
+  --accs: #262626;      /* destaque suave */
+  --side: #000000;      /* menu lateral */
+  --pos: #22c55e;       /* verde: entradas */
+  --neg: #f43f5e;       /* vermelho: saídas */
+  --field: #0f0f0f;     /* fundo dos campos */
+
+  /* espaço das barras do celular (status em cima e botões embaixo).
+     --st-js e --sb-js são calculados no index.html */
+  --st: max(env(safe-area-inset-top, 0px), var(--st-js, 0px));
+  --sb: max(env(safe-area-inset-bottom, 0px), var(--sb-js, 0px));
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 Inter, system-ui, sans-serif;
+  overflow-x: clip;
+  font-feature-settings: "tnum" 0;
+}
+
+/* faixa preta atrás do relógio e da bateria do celular */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--st);
+  background: #0a0a0a;
+  z-index: 19;
+  pointer-events: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.pos { color: var(--pos); }
+.neg { color: var(--neg); }
+
+
+/* ---------- 2. Estrutura ---------- */
+
+.app {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 100%;
+}
+
+/* menu lateral (computador) */
+.side {
+  background: var(--side);
+  color: #e5e5e5;
+  padding: calc(22px + var(--st)) 14px 18px max(14px, env(safe-area-inset-left, 0px));
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-right: 1px solid #1f1f1f;
+  overflow-y: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 22px;
+  font-weight: 700;
+  font-size: 16px;
+  color: #fff;
+}
+
+.logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #141414;
+  border: 1px solid #262626;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.flogo {
+  width: 46px;
+  height: 46px;
+  flex: none;
+}
+
+.flogo.sm {
+  width: 22px;
+  height: 22px;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: none;
+  color: #8a8a8a;
+  padding: 10px;
+  border-radius: 8px;
+  text-align: left;
+  font-weight: 500;
+  width: 100%;
+}
+
+.nav:hover {
+  color: #fff;
+  background: #141414;
+}
+
+.nav[aria-current=page] {
+  background: #1c1c1c;
+  color: #fff;
+}
+
+.nav svg,
+.tab svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.side .grow {
+  flex: 1;
+}
+
+.who {
+  font-size: 12px;
+  color: #737373;
+  padding: 10px 8px 6px;
+  overflow-wrap: anywhere;
+}
+
+.sync {
+  font-size: 12px;
+  color: #737373;
+  padding: 10px 8px 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* bolinha de status (amarela = conectando, verde = ok, vermelha = erro) */
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f5b400;
+  flex: none;
+}
+
+.dot.ok { background: #34d399; }
+.dot.err { background: #f87171; }
+
+/* área principal */
+.content {
+  padding: calc(20px + var(--st)) max(28px, env(safe-area-inset-right, 0px)) 40px 28px;
+  max-width: 1280px;
+  width: 100%;
+}
+
+/* cabeçalho de cada tela */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 20px;
+}
+
+.top h1 {
+  font-size: 26px;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  margin: 0;
+  font-weight: 700;
+  flex: 1 1 auto;
+}
+
+/* seletor de mês */
+.month {
+  display: flex;
+  align-items: center;
+  background: var(--card);
+  border: 1px solid #262626;
+  border-radius: 10px;
+  height: 44px;
+}
+
+.month button {
+  border: 0;
+  background: none;
+  width: 40px;
+  height: 100%;
+  font-size: 18px;
+  color: var(--mute);
+}
+
+.month button:hover {
+  color: var(--ink);
+}
+
+.month b {
+  font-weight: 600;
+  min-width: 8.6em;
+  text-align: center;
+  white-space: nowrap;
+  text-transform: capitalize;
+}
+
+/* status de sincronização no celular */
+.mobsync {
+  display: none;
+  font-size: 12px;
+  color: var(--mute);
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+}
+
+.mobsync .sp {
+  flex: 1;
+}
+
+/* engrenagem (só no celular) */
+.gear {
+  display: none;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  align-items: center;
+  justify-content: center;
+}
+
+.gear svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* abas dentro de cada seção (ex.: Contas | Caixinhas | Fundos) */
+.subnav {
+  display: flex;
+  gap: 6px;
+  margin: -6px 0 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.subnav::-webkit-scrollbar {
+  display: none;
+}
+
+.subnav button {
+  flex: none;
+  height: 38px;
+  border-radius: 99px;
+  border: 1px solid #2e2e2e;
+  background: transparent;
+  color: #a3a3a3;
+  padding: 0 16px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.subnav button[aria-current=page] {
+  background: #fafafa;
+  color: #0a0a0a;
+  border-color: #fafafa;
+}
+
+/* barra de baixo (só aparece no celular) */
+.tabs {
+  display: none;
+}
+
+
+/* ---------- 3. Componentes ---------- */
+
+/* botões */
+.btn {
+  height: 44px;
+  border-radius: 10px;
+  border: 0;
+  background: #fafafa;
+  color: #0a0a0a;
+  font-weight: 600;
+  padding: 0 18px;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  filter: brightness(1.08);
+}
+
+.btn.ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid #2e2e2e;
+}
+
+.btn.ghost:hover {
+  background: #1c1c1c;
+  filter: none;
+}
+
+.btn.danger {
+  background: var(--neg);
+  color: #fff;
+}
+
+/* botão "Sair da conta" */
+.btn.sair {
+  margin-top: 4px;
+  color: var(--neg);
+  border-color: #5a2230;
+}
+
+.lnk {
+  border: 0;
+  background: none;
+  color: #fafafa;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 6px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* cartões */
+.card {
+  background: var(--card);
+  border: 1px solid #232323;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.card h2 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.card .sub {
+  font-size: 13px;
+  color: var(--mute);
+  margin: 2px 0 12px;
+}
+
+/* cabeçalho de cartão com título à esquerda e link à direita */
+.ch {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ch a {
+  font-size: 13px;
+  color: #fafafa;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* números em destaque (KPIs) */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.kpi span {
+  font-size: 13px;
+  color: var(--mute);
+  font-weight: 500;
+}
+
+.kpi .v {
+  font-size: clamp(22px, 2.3vw, 28px);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+.kpi small {
+  font-size: 12px;
+  color: var(--mute);
+}
+
+/* o cartão principal de cada tela é branco */
+.kpi.main {
+  background: #fafafa;
+  color: #0a0a0a;
+  border-color: transparent;
+}
+
+.kpi.main span,
+.kpi.main small {
+  color: #5c5c5c;
+}
+
+.kpi.main .v {
+  color: #0a0a0a;
+}
+
+/* grade de duas colunas (gráfico + lista) */
+.g2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+/* gráficos */
+.fig {
+  position: relative;
+  height: 260px;
+}
+
+.fig > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+svg text {
+  font: 12px Inter, sans-serif;
+  fill: var(--mute);
+}
+
+.legend {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+
+/* barras de progresso */
+.bar {
+  height: 6px;
+  background: var(--soft);
+  border-radius: 3px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: #e5e5e5;
+  border-radius: 3px;
+}
+
+.bar i.over {
+  background: var(--neg);
+}
+
+/* campos de formulário */
+input,
+select {
+  font: 16px Inter, sans-serif;
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  height: 44px;
+  padding: 0 12px;
+  width: 100%;
+}
+
+input:focus,
+select:focus,
+button:focus-visible {
+  outline: 2px solid #fafafa;
+  outline-offset: 1px;
+}
+
+/* campo de valor grande (R$) */
+.big {
+  font-size: 26px;
+  font-weight: 700;
+  height: 56px;
+}
+
+/* botões lado a lado do tipo "Despesa | Receita" */
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.seg button {
+  border: 0;
+  background: none;
+  border-radius: 7px;
+  height: 38px;
+  font-weight: 600;
+  color: var(--mute);
+}
+
+.seg button[aria-pressed=true] {
+  background: #2a2a2a;
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.seg button[aria-pressed=true].d { color: var(--neg); }
+.seg button[aria-pressed=true].r { color: var(--pos); }
+.seg button[aria-pressed=true]:not(.d):not(.r) { color: var(--acc); }
+
+/* caixa de seleção com texto ao lado */
+.chk:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--soft);
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+
+.chk input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex: none;
+}
+
+/* tabelas */
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--mute);
+  font-size: 13px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+
+td {
+  padding: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+
+tbody tr {
+  cursor: pointer;
+}
+
+tbody tr:hover {
+  background: var(--soft);
+}
+
+td.n,
+th.n {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+tfoot td {
+  font-weight: 600;
+  border-bottom: 0;
+}
+
+/* etiqueta de categoria */
+.pill {
+  display: inline-block;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--soft);
+  color: var(--mute);
+  white-space: nowrap;
+}
+
+/* lista de lançamentos */
+.tx {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.tx:first-child {
+  border-top: 0;
+}
+
+.tx b {
+  display: block;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.tx small {
+  color: var(--mute);
+  font-size: 12px;
+}
+
+/* ícone com a letra da categoria */
+.ic {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 14px;
+  background: var(--soft);
+  color: var(--mute);
+}
+
+.ic.r {
+  background: color-mix(in srgb, var(--pos) 14%, transparent);
+  color: var(--pos);
+}
+
+.ic.d {
+  background: color-mix(in srgb, var(--neg) 12%, transparent);
+  color: var(--neg);
+}
+
+.ic.t {
+  background: #262626;
+  color: #e5e5e5;
+}
+
+.amt {
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.amt.t,
+td.t {
+  color: #d4d4d4;
+}
+
+/* selo "fixo" nos lançamentos automáticos */
+.rec {
+  font-size: 11px;
+  color: var(--mute);
+  margin-left: 4px;
+}
+
+.empty {
+  padding: 26px 8px;
+  text-align: center;
+  color: var(--mute);
+  font-size: 14px;
+}
+
+.msg {
+  font-size: 13px;
+  color: var(--neg);
+}
+
+/* ícone colorido do banco */
+.bk {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 13px;
+  flex: none;
+  color: #fff;
+}
+
+.icopick svg,
+.bk svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* botões redondos de sugestão (ex.: "Nubank", "Netflix") */
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.quick button {
+  height: 40px;
+  border-radius: 99px;
+  border: 1px solid var(--rule);
+  background: var(--card);
+  padding: 0 14px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quick button:hover {
+  border-color: #fafafa;
+  color: var(--ink);
+}
+
+.quick button.fixed {
+  opacity: .55;
+  cursor: default;
+}
+
+.quick i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.quick .cdel {
+  margin-left: 2px;
+  color: var(--mute);
+  font-weight: 700;
+}
+
+/* chips (ex.: escolher o cartão na tela de faturas) */
+.chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.chips button {
+  height: 40px;
+  border-radius: 99px;
+  border: 1px solid #2e2e2e;
+  background: transparent;
+  color: var(--ink);
+  padding: 0 16px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chips button[aria-pressed=true] {
+  background: #fafafa;
+  color: #0a0a0a;
+  border-color: #fafafa;
+}
+
+.chips i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* aviso amarelo */
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  border-color: #5c4a14;
+  background: #1a160b;
+}
+
+.notice select {
+  width: auto;
+  min-width: 12em;
+}
+
+/* bloco de ajuda que abre e fecha */
+details.help {
+  font-size: 14px;
+  color: var(--mute);
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+details.help summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+details.help li {
+  margin: 4px 0;
+}
+
+details.help a {
+  color: #fafafa;
+}
+
+/* etiquetas pequenas */
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 99px;
+  margin-left: 4px;
+  white-space: nowrap;
+}
+
+.badge.tr {
+  background: #262626;
+  color: #e5e5e5;
+}
+
+.badge.dup {
+  background: var(--soft);
+  color: var(--mute);
+}
+
+.badge.hint {
+  background: color-mix(in srgb, #f5b400 18%, transparent);
+  color: #f5c451;
+}
+
+/* aviso flutuante que some sozinho */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(90px + var(--sb));
+  transform: translateX(-50%);
+  background: #fafafa;
+  color: #0a0a0a;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  z-index: 30;
+  max-width: 90vw;
+}
+
+
+/* ---------- 4. Telas ---------- */
+
+/* --- Início: despesas por categoria --- */
+.cat {
+  padding: 8px 0;
+}
+
+.cat .h {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.cat .h b {
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Início: primeiros passos --- */
+.guia {
+  margin-bottom: 14px;
+}
+
+.lk2 {
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.gs {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.gs:first-child {
+  border-top: 0;
+}
+
+.gs .ck {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #3a3a3a;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.gs.ok .ck {
+  background: var(--pos);
+  border-color: var(--pos);
+  color: #0a0a0a;
+}
+
+.gs b {
+  font-weight: 500;
+  display: block;
+}
+
+.gs.ok b {
+  color: var(--mute);
+  text-decoration: line-through;
+}
+
+.gs small {
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.gs .btn {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+/* --- Início: próximos pagamentos --- */
+.prox {
+  margin-bottom: 14px;
+}
+
+.pi {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+  cursor: pointer;
+}
+
+.pi:first-child {
+  border-top: 0;
+}
+
+/* quadradinho com o dia (usado também na lista de fixos) */
+.pi .d,
+.xr .d {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #1c1c1c;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  text-align: center;
+}
+
+.pi .d b,
+.xr .d b {
+  font-size: 15px;
+}
+
+.pi .d small,
+.xr .d small {
+  display: block;
+  font-size: 10px;
+  color: var(--mute);
+  text-transform: uppercase;
+}
+
+.pi .w b {
+  display: block;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.pi .w small {
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.pi .w small.neg {
+  color: var(--neg);
+}
+
+/* --- Extrato --- */
+.filters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.filters input {
+  flex: 1 1 220px;
+}
+
+.filters select {
+  flex: 0 1 170px;
+}
+
+/* --- Orçamento --- */
+.orc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9.5em;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.orc:first-child {
+  border-top: 0;
+}
+
+.orc input {
+  height: 40px;
+  font-size: 15px;
+  text-align: right;
+}
+
+.orc .bar {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+.orc small {
+  color: var(--mute);
+  font-size: 12px;
+  display: block;
+}
+
+/* --- Contas --- */
+.accts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.acct {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.acct .band {
+  height: 6px;
+}
+
+.acct .in {
+  padding: 16px 18px;
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  align-content: start;
+}
+
+.acct .hd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.acct .hd b {
+  font-size: 16px;
+}
+
+.acct .hd small {
+  display: block;
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.acct .sal {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.acct .meta {
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.acct .ft {
+  display: flex;
+  gap: 8px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--rule);
+}
+
+.acct .ft button {
+  flex: 1;
+  height: 38px;
+  font-size: 14px;
+}
+
+/* botão tracejado "+ Adicionar conta" */
+.addacct {
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  border: 2px dashed var(--rule);
+  background: none;
+  color: var(--mute);
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.addacct:hover {
+  border-color: #fafafa;
+  color: var(--ink);
+}
+
+/* --- Caixinhas --- */
+.cx .goal {
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.cx .bar {
+  height: 8px;
+  margin: 8px 0 4px;
+}
+
+.cx .bar i {
+  background: var(--cx, var(--acc));
+}
+
+.cx .line {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.cx .line.m {
+  color: var(--mute);
+}
+
+.cx .ft {
+  flex-wrap: wrap;
+}
+
+.cx .ft button {
+  flex: 1 1 30%;
+  padding: 0 6px;
+}
+
+.cx .ed {
+  border: 0;
+  background: none;
+  color: var(--mute);
+  margin-left: auto;
+  padding: 6px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.cx .ed:hover {
+  color: var(--acc);
+  background: var(--soft);
+}
+
+/* selo "Cobre X meses de despesas" */
+.emb {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(34, 197, 94, .14);
+  color: var(--pos);
+  margin-top: 2px;
+  justify-self: start;
+}
+
+/* escolha de ícone da caixinha */
+.icopick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.icopick button {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+
+.icopick button[aria-pressed=true] {
+  border-color: #fafafa;
+  box-shadow: 0 0 0 2px #141414 inset;
+}
+
+/* --- Fundos imobiliários --- */
+table.fii td:first-child b {
+  display: block;
+  font-weight: 600;
+}
+
+table.fii td:first-child small {
+  display: block;
+  color: var(--mute);
+  font-size: 12px;
+}
+
+/* variação do dia */
+.chg {
+  font-size: 12px;
+  display: block;
+}
+
+/* resultado em R$ e em % */
+td .rs {
+  display: block;
+  font-weight: 600;
+}
+
+td .rp {
+  display: block;
+  font-size: 12px;
+}
+
+/* no celular os fundos aparecem como cartões em vez de tabela */
+.fii-cards {
+  display: none;
+}
+
+.fc {
+  border-top: 1px solid var(--rule);
+  padding: 16px 2px;
+  cursor: pointer;
+}
+
+.fc:first-child {
+  border-top: 0;
+}
+
+.fc .t {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.fc .t b {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+.fc .t small {
+  display: block;
+  color: var(--mute);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.fc .vv {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin: 6px 0 8px;
+}
+
+.fc .vv strong {
+  font-size: 22px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.fc .vv span {
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.fc dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 12px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.fc dt {
+  color: var(--mute);
+}
+
+.fc dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Faturas do cartão --- */
+
+/* lista de faturas: cartão | mês | valor | status | detalhes */
+.fat-cab {
+  margin-bottom: 6px;
+}
+
+.fat-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .9fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.fat-linha:first-child {
+  border-top: 0;
+}
+
+.fat-linha.titulos {
+  padding: 4px 0 8px;
+  font-size: 13px;
+  color: var(--mute);
+  font-weight: 500;
+}
+
+.fat-linha .cartao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+}
+
+.fat-linha .cartao .bk {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.fat-linha .mes {
+  text-transform: capitalize;
+  font-weight: 500;
+}
+
+.fat-linha small {
+  display: block;
+  color: var(--mute);
+  font-size: 12px;
+  text-transform: none;
+  font-weight: 400;
+}
+
+.fat-linha small.neg {
+  color: var(--neg);
+}
+
+.fat-linha .valor {
+  font-weight: 700;
+  font-size: 16px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.fat-linha .btn {
+  height: 38px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+/* etiqueta de status */
+.fstat {
+  justify-self: start;
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: #e5e5e5;
+  color: #0a0a0a;
+  white-space: nowrap;
+}
+
+.fstat.aberta {
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+
+.fstat.fechada {
+  background: #fef3c7;
+  color: #854d0e;
+}
+
+.fstat.paga {
+  background: #dcfce7;
+  color: #166534;
+}
+
+/* janela de detalhes */
+.fd-cab {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.fd-cab h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.fd-cab small {
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.fd-x {
+  border: 0;
+  background: var(--soft);
+  color: var(--ink);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 22px;
+  line-height: 1;
+  flex: none;
+}
+
+.fd-resumo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 16px;
+  align-items: center;
+  background: #fafafa;
+  color: #0a0a0a;
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+.fd-total {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+.fd-total > span:first-child {
+  font-size: 13px;
+  color: #5c5c5c;
+}
+
+.fd-total b {
+  font-size: clamp(26px, 4vw, 34px);
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fd-datas {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.fd-datas dt {
+  color: #5c5c5c;
+}
+
+.fd-datas dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.fd-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.fd-limite {
+  margin-bottom: 16px;
+}
+
+.bar.lim {
+  height: 10px;
+}
+
+.lim-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--mute);
+  margin-top: 6px;
+}
+
+.lim-row b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.fd-tit h4 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.fd-itens {
+  margin-top: 6px;
+}
+
+/* cada compra da fatura */
+.fd-item {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.fd-item:first-child {
+  border-top: 0;
+}
+
+.fd-item[data-id] {
+  cursor: pointer;
+}
+
+.fd-item[data-id]:hover {
+  background: var(--soft);
+}
+
+.fd-item .dia {
+  font-size: 13px;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.fd-item b {
+  display: block;
+  font-weight: 500;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.fd-item small {
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.fd-item .tag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--soft);
+  color: var(--mute);
+  margin-left: 4px;
+}
+
+/* --- Fixos e assinaturas --- */
+.xr {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+  cursor: pointer;
+}
+
+.xr:first-child {
+  border-top: 0;
+}
+
+.xr.off {
+  opacity: .45;
+}
+
+.xr .w b {
+  display: block;
+  font-weight: 500;
+}
+
+.xr .w small {
+  color: var(--mute);
+  font-size: 12px;
+}
+
+/* --- Configurações --- */
+.cfg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.cfg a {
+  color: #fafafa;
+}
+
+.fl {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--mute);
+  font-weight: 500;
+}
+
+.cfgbtns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+
+/* ---------- 5. Janelas ---------- */
+
+/* fundo escuro atrás da janela */
+.sheet {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .72);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 20;
+}
+
+.dlg {
+  background: var(--card);
+  border-radius: 14px;
+  width: min(520px, 100%);
+  padding: 22px;
+  border: 1px solid #262626;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+  /* nunca maior que a tela: se não couber, rola por dentro */
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.dlg h3 {
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+
+.dlg form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.dlg label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--mute);
+  font-weight: 500;
+}
+
+/* ocupa a linha inteira do formulário */
+.full {
+  grid-column: 1 / -1;
+}
+
+.row-btns {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+/* nos formulários, os botões ficam presos embaixo da janela enquanto ela rola */
+.dlg form > .row-btns {
+  position: sticky;
+  bottom: -22px;
+  margin-bottom: -22px;
+  padding: 12px 0 22px;
+  background: var(--card);
+  z-index: 1;
+}
+
+.row-btns .sp {
+  flex: 1;
+}
+
+/* "Mais opções" do lançamento */
+.fmore {
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.fmore summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.fmore summary span {
+  color: var(--mute);
+  font-weight: 400;
+}
+
+.fmore-in {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* janela de importar extrato (mais larga) */
+.dlg.wide {
+  width: min(780px, 100%);
+  max-height: 92vh;
+  max-height: 92dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.dlg .body {
+  overflow: auto;
+  min-height: 0;
+}
+
+.sumline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 14px;
+}
+
+.sumline b {
+  font-weight: 600;
+}
+
+.implist {
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  max-height: 52vh;
+  overflow: auto;
+  margin: 10px 0;
+}
+
+/* cada linha do extrato importado */
+.ir {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.ir:first-child {
+  border-top: 0;
+}
+
+.ir.off {
+  opacity: .5;
+}
+
+.ir input[type=checkbox] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.ir .d b {
+  display: block;
+  font-weight: 500;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.ir .d small {
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.ir select {
+  grid-column: 2 / -1;
+  height: 38px;
+  font-size: 14px;
+}
+
+
+/* ---------- 6. Tela de login ---------- */
+
+.login {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: calc(var(--st) + 120px) 16px calc(32px + var(--sb));
+  background: #050505;
+  overflow: hidden;
+  font-family: Poppins, Inter, system-ui, sans-serif;
+}
+
+/* parede de tijolos (desenhada em SVG) */
+.login .wall {
+  position: absolute;
+  inset: 0;
+  background-color: #070707;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cg fill='%23141414'%3E%3Crect x='2' y='2' width='56' height='26' rx='2'/%3E%3Crect x='62' y='2' width='56' height='26' rx='2' fill='%23111111'/%3E%3Crect x='-28' y='32' width='56' height='26' rx='2' fill='%23121212'/%3E%3Crect x='32' y='32' width='56' height='26' rx='2'/%3E%3Crect x='92' y='32' width='56' height='26' rx='2' fill='%23101010'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 120px 60px;
+}
+
+/* luz da luminária */
+.login .glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 340px 300px at 50% 92px, rgba(255, 214, 150, .55), rgba(255, 176, 90, .18) 45%, transparent 75%),
+    radial-gradient(ellipse 900px 700px at 50% 0, rgba(255, 190, 120, .10), transparent 70%),
+    linear-gradient(to bottom, transparent 55%, rgba(0, 0, 0, .65));
+  pointer-events: none;
+}
+
+/* luminária */
+.login .lamp {
+  position: absolute;
+  top: var(--st);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  height: 92px;
+  pointer-events: none;
+}
+
+.login .lamp i {
+  position: absolute;
+  inset: 0 18px 14px;
+  background: linear-gradient(90deg, #1a1a1a, #2c2c2c 50%, #161616);
+  clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
+  border-radius: 2px;
+}
+
+.login .lamp b {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 4px;
+  height: 12px;
+  border-radius: 3px;
+  background: linear-gradient(#3a3a3a, #1c1c1c);
+  box-shadow: 0 0 0 1px #000 inset;
+}
+
+.login .lamp b::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: -3px;
+  height: 5px;
+  border-radius: 3px;
+  background: #ffe2a8;
+  box-shadow: 0 0 18px 6px rgba(255, 210, 140, .7), 0 0 60px 20px rgba(255, 190, 110, .35);
+}
+
+/* cartão de vidro com o formulário */
+.lbox {
+  position: relative;
+  z-index: 1;
+  width: min(420px, 100%);
+  padding: 30px 30px 26px;
+  border-radius: 18px;
+  background: rgba(18, 18, 18, .55);
+  border: 1px solid rgba(255, 255, 255, .14);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .6);
+  display: grid;
+  gap: 14px;
+  color: #f4f4f6;
+  text-align: center;
+}
+
+.lhead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.lhead h1 {
+  margin: 0;
+  font: 700 34px/1 Poppins, Inter, sans-serif;
+  letter-spacing: -.02em;
+  color: #f4f4f6;
+}
+
+.slogan {
+  margin: 0;
+  color: var(--mute);
+  font-size: 14px;
+}
+
+#lform {
+  display: grid;
+  gap: 14px;
+}
+
+/* campos arredondados de e-mail e senha */
+.lpill {
+  position: relative;
+  display: block;
+}
+
+.lpill input {
+  width: 100%;
+  height: 50px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .04);
+  border: 1.5px solid rgba(255, 255, 255, .22);
+  color: #fff;
+  padding: 0 50px 0 22px;
+  font: 15px Poppins, Inter, sans-serif;
+}
+
+.lpill input::placeholder {
+  color: #d4d4d4;
+  opacity: 1;
+}
+
+.lpill input:focus {
+  outline: none;
+  border-color: #f4f4f6;
+  background: rgba(255, 255, 255, .07);
+}
+
+#lEmail {
+  text-transform: lowercase;
+}
+
+.lpill svg {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  color: #f4f4f6;
+  pointer-events: none;
+}
+
+/* botão do cadeado (mostrar/esconder senha) */
+.lpill .eye {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: none;
+  border-radius: 50%;
+  color: #f4f4f6;
+}
+
+.lpill .eye svg {
+  position: static;
+  transform: none;
+  margin: auto;
+}
+
+.lpill .eye:hover {
+  background: rgba(255, 255, 255, .08);
+}
+
+.lopts {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+
+.rem {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #e5e5e5;
+  cursor: pointer;
+}
+
+.rem input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #f4f4f6;
+}
+
+.lk {
+  border: 0;
+  background: none;
+  color: #e5e5e5;
+  font: 13px Poppins, Inter, sans-serif;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+.lk:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.lk.b {
+  font-weight: 600;
+  color: #fff;
+}
+
+.lbtn {
+  height: 50px;
+  border-radius: 99px;
+  border: 0;
+  background: #f4f4f6;
+  color: #0a0a0a;
+  font: 600 16px Poppins, Inter, sans-serif;
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+.lbtn:hover {
+  background: #fff;
+}
+
+.lbtn:disabled {
+  opacity: .6;
+}
+
+.lswap {
+  margin: 0;
+  font-size: 14px;
+  color: var(--mute);
+}
+
+.lmsg {
+  font-size: 13px;
+  color: #ff8a9a;
+}
+
+.lmsg:empty {
+  display: none;
+}
+
+.lmsg.ok {
+  color: #5ee08f;
+}
+
+/* linha "ou" */
+.lor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #9a9a9a;
+  font-size: 12px;
+}
+
+.lor::before,
+.lor::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, .14);
+}
+
+/* requisitos da senha no cadastro */
+.lreq {
+  list-style: none;
+  margin: -4px 0 0;
+  padding: 0 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 10px;
+  text-align: left;
+  font-size: 12px;
+  color: #9a9a9a;
+}
+
+.lreq li::before {
+  content: "○ ";
+}
+
+.lreq li.ok {
+  color: #5ee08f;
+}
+
+.lreq li.ok::before {
+  content: "✓ ";
+}
+
+/* painel "confirme seu e-mail" */
+.lverif {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+
+.lverif p {
+  margin: 0;
+  font-size: 14px;
+  color: #e5e5e5;
+}
+
+.lverif .lverif-sub {
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.lverif-ic {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, .08);
+}
+
+.lverif-ic svg {
+  width: 24px;
+  height: 24px;
+}
+
+.lverif .lbtn {
+  width: 100%;
+}
+
+.lverif .lswap {
+  color: var(--mute);
+}
+
+/* Configurações: criar ou trocar senha */
+.senha-cfg {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+.senha-cfg h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.senha-cfg .sub {
+  margin: 2px 0 10px;
+}
+
+.senha-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+}
+
+.gbtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 50px;
+  border-radius: 99px;
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, .22);
+  color: #f4f4f6;
+  font: 500 15px Poppins, Inter, sans-serif;
+  cursor: pointer;
+}
+
+.gbtn:hover {
+  background: rgba(255, 255, 255, .07);
+  border-color: rgba(255, 255, 255, .4);
+}
+
+
+/* ---------- 7. Telas menores ---------- */
+
+/* tablet e notebook pequeno: menu lateral só com ícones */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .app {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+
+  .side {
+    padding-left: 12px;
+    padding-right: 12px;
+    align-items: center;
+  }
+
+  .brand {
+    padding: 0 0 22px;
+  }
+
+  .brand > span:last-child,
+  .nav span,
+  .who,
+  .sync span:last-child {
+    display: none;
+  }
+
+  .nav {
+    justify-content: center;
+    width: 48px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .sync {
+    padding: 10px 0 0;
+  }
+
+  .content {
+    padding-left: 24px;
+  }
+
+  /* fundos em cartões quando a tabela não cabe */
+  .fii-tab {
+    display: none;
+  }
+
+  .fii-cards {
+    display: block;
+  }
+}
+
+/* telas baixas (notebook com barra de tarefas, janela reduzida) */
+@media (max-height: 760px) {
+  .dlg {
+    padding: 18px 20px;
+  }
+
+  .dlg h3 {
+    margin-bottom: 12px;
+  }
+
+  .dlg form {
+    gap: 10px;
+  }
+
+  .dlg input,
+  .dlg select {
+    height: 40px;
+  }
+
+  .dlg .big {
+    height: 48px;
+    font-size: 22px;
+  }
+
+  .dlg form > .row-btns {
+    bottom: -18px;
+    margin-bottom: -18px;
+    padding-bottom: 18px;
+  }
+
+  .top {
+    margin-bottom: 16px;
+  }
+}
+
+
+
+/* tablet */
+@media (max-width: 1000px) {
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .g2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .cfg {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* celular */
+@media (max-width: 760px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    display: none;
+  }
+
+  .content {
+    padding: calc(16px + var(--st)) max(16px, env(safe-area-inset-right, 0px)) calc(110px + var(--sb)) max(16px, env(safe-area-inset-left, 0px));
+  }
+
+  /* cabeçalho: título e engrenagem em cima, mês embaixo */
+  .top h1 {
+    font-size: 22px;
+    order: 1;
+  }
+
+  .top .gear {
+    display: flex;
+    order: 2;
+  }
+
+  .top .month {
+    width: 100%;
+    justify-content: space-between;
+    order: 3;
+  }
+
+  .top .mobsync {
+    display: flex;
+    order: 4;
+  }
+
+  .top .btn.add {
+    display: none;
+  }
+
+  .subnav {
+    margin-top: -4px;
+  }
+
+  .kpis {
+    gap: 10px;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  /* os cartões de conta continuam sem espaçamento interno (a faixa colorida encosta na borda) */
+  .acct {
+    padding: 0;
+  }
+
+  .kpi.main {
+    grid-column: 1 / -1;
+  }
+
+  /* o !important vence o estilo escrito direto no HTML */
+  #v-geral .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  #v-geral .kpi.main {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+
+  #v-fundos .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #v-fundos .kpi:nth-child(4) {
+    grid-column: 1 / -1;
+  }
+
+  #v-fundos .ch > span {
+    width: 100%;
+  }
+
+  #v-fundos .ch > span .btn {
+    flex: 1;
+  }
+
+  .fii-tab {
+    display: none;
+  }
+
+  .fii-cards {
+    display: block;
+  }
+
+  .fig {
+    height: 220px;
+  }
+
+  .filters select {
+    flex: 1 1 140px;
+  }
+
+  table {
+    font-size: 13px;
+  }
+
+  th,
+  td {
+    padding: 10px 6px;
+  }
+
+  /* colunas escondidas no celular */
+  .hm {
+    display: none;
+  }
+
+  /* barra de baixo com o "+" no meio */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #0a0a0a;
+    border-top: 1px solid #1f1f1f;
+    padding: 6px max(8px, env(safe-area-inset-left, 0px)) max(8px, var(--sb));
+    z-index: 10;
+  }
+
+  .tab {
+    border: 0;
+    background: none;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    font-size: 10.5px;
+    color: var(--mute);
+    padding: 6px 0;
+    font-weight: 500;
+  }
+
+  .tab[aria-current=page] {
+    color: #fafafa;
+  }
+
+  .tab.plus span {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #fafafa;
+    color: #0a0a0a;
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+    margin-top: -18px;
+    box-shadow: 0 4px 14px rgba(255, 255, 255, .12);
+  }
+
+  /* janelas sobem de baixo */
+  .sheet {
+    place-items: end center;
+    padding: 0;
+  }
+
+  .dlg {
+    border-radius: 16px 16px 0 0;
+    padding-bottom: calc(22px + var(--sb));
+  }
+
+  .dlg.wide {
+    max-height: 94vh;
+  }
+
+  .implist {
+    max-height: 48vh;
+  }
+
+  #tipo button {
+    font-size: 13px;
+  }
+
+  /* faturas no celular: um cartão por fatura */
+  .fat-linha.titulos {
+    display: none;
+  }
+
+  .fat-linha {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "mes status"
+      "cartao valor"
+      "botao botao";
+    gap: 8px 10px;
+    padding: 14px 0;
+  }
+
+  .fat-linha .mes { grid-area: mes; }
+  .fat-linha .cartao { grid-area: cartao; font-size: 14px; }
+  .fat-linha .valor { grid-area: valor; text-align: right; }
+  .fat-linha .fstat { grid-area: status; justify-self: end; }
+  .fat-linha .btn { grid-area: botao; width: 100%; }
+
+  .fd-resumo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fd-acoes .btn {
+    flex: 1 1 auto;
+  }
+
+  .senha-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* login em telas estreitas */
+@media (max-width: 600px) {
+  .login {
+    padding-top: calc(var(--st) + 104px);
+  }
+
+  .lbox {
+    padding: 26px 20px 22px;
+  }
+
+  .lhead h1 {
+    font-size: 30px;
+  }
+
+  .flogo {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* login em telas baixas: tudo menor para caber sem rolar */
+@media (max-height: 760px) {
+  .login {
+    padding-top: calc(var(--st) + 84px);
+    padding-bottom: 20px;
+  }
+
+  .login .lamp {
+    transform: translateX(-50%) scale(.8);
+    transform-origin: top center;
+  }
+
+  .login .glow {
+    background:
+      radial-gradient(ellipse 340px 260px at 50% 74px, rgba(255, 214, 150, .55), rgba(255, 176, 90, .18) 45%, transparent 75%),
+      radial-gradient(ellipse 900px 700px at 50% 0, rgba(255, 190, 120, .10), transparent 70%),
+      linear-gradient(to bottom, transparent 55%, rgba(0, 0, 0, .65));
+  }
+
+  .lbox {
+    padding: 22px 26px 20px;
+    gap: 11px;
+  }
+
+  .lhead h1 {
+    font-size: 30px;
+  }
+
+  .flogo {
+    width: 40px;
+    height: 40px;
+  }
+
+  #lform {
+    gap: 10px;
+  }
+
+  .lpill input,
+  .lbtn,
+  .gbtn {
+    height: 44px;
+  }
+}
+
+@media (max-height: 620px) {
+  .login {
+    padding-top: calc(var(--st) + 40px);
+  }
+
+  .login .lamp {
+    transform: translateX(-50%) scale(.45);
+  }
+
+  .slogan {
+    display: none;
+  }
+}
+
+/* login em telas altas */
+@media (min-height: 900px) {
+  .login {
+    padding-top: calc(var(--st) + 150px);
+  }
+}
+
+/* ==========================================================
+   8. Bancos e cartões, Nova fatura e Relatórios
+   ========================================================== */
+
+/* rótulo pequeno acima do valor no cartão ("Fatura atual") */
+.acct .sal small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--mute);
+}
+
+/* cabeçalho da lista de faturas com o botão "+ Nova fatura" */
+.fat-cab .btn {
+  height: 36px;
+  font-size: 14px;
+}
+
+/* --- janela Nova fatura --- */
+.dlg #nfForm {
+  display: block;
+}
+
+.dlg #nfForm > .row-btns {
+  bottom: 0;
+  margin-bottom: 0;
+  padding: 12px 0 2px;
+}
+
+.nf-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.nf-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1.3fr) 34px;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.nf-linha.titulos {
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.nf-linha input,
+.nf-linha select {
+  width: 100%;
+  min-width: 0;
+}
+
+.nf-x {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  background: none;
+  color: var(--mute);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.nf-x:hover {
+  color: var(--neg);
+  border-color: var(--neg);
+}
+
+.addacct.nf-mais {
+  min-height: 44px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.nf-dica {
+  margin: 10px 0 0;
+  font-size: 12px;
+}
+
+.nf-rodape {
+  margin-top: 14px;
+}
+
+.nf-total {
+  font-size: 14px;
+  color: var(--mute);
+}
+
+.nf-total b {
+  font-size: 18px;
+  color: var(--ink);
+  margin-left: 4px;
+}
+
+/* --- Relatórios --- */
+#relPeriodo {
+  margin-bottom: 14px;
+}
+
+.rel-parte {
+  color: var(--mute);
+  font-size: 12px;
+  font-weight: 400;
+  margin-left: 4px;
+}
+
+.rel-fat {
+  width: 100%;
+}
+
+.rel-fat td,
+.rel-fat th {
+  white-space: nowrap;
+}
+
+.rel-fat .mute {
+  color: var(--mute);
+}
+
+/* guardado e faturas: metade cada um (no celular continua um embaixo do outro) */
+@media (min-width: 1101px) {
+  .rel-g2 {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* limites em duas colunas quando há espaço */
+@media (min-width: 1100px) {
+  #v-relatorios #orcList {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 32px;
+  }
+}
+
+#v-relatorios .kpis {
+  grid-template-columns: repeat(auto-fit, minmax(13em, 1fr));
+}
+
+/* celular: cada compra vira um bloco com dois campos por linha */
+@media (max-width: 760px) {
+  .nf-linha.titulos {
+    display: none;
+  }
+
+  .nf-linha {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px;
+    grid-template-areas:
+      "desc desc x"
+      "valor parc parc"
+      "cat cat cat";
+    padding: 10px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+  }
+
+  .nf-desc { grid-area: desc; }
+  .nf-valor { grid-area: valor; }
+  .nf-parc { grid-area: parc; }
+  .nf-cat { grid-area: cat; }
+  .nf-x { grid-area: x; }
+
+  .nf-rodape .nf-total {
+    width: 100%;
+  }
+}
+
+/* --- Configurações: apagar todos os dados --- */
+.card.perigo {
+  border-color: rgba(244, 63, 94, .35);
+}
+
+.zresumo {
+  font-size: 14px;
+}
+
+.zresumo ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  color: var(--mute);
+}
+
+.zaviso {
+  margin: 0;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.zaviso b {
+  color: var(--neg);
+}
