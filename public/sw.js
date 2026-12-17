@@ -1,6 +1,6 @@
 // Service worker: guarda o app no aparelho para abrir rápido e funcionar offline.
 // Ao mudar arquivos do app, aumente a versão abaixo.
-const CACHE = "finly-v18";
+const CACHE = "finly-v19";
 const SHELL = [
   "./", "index.html", "estilo.css", "config.js", "manifest.webmanifest",
   "js/app.js", "js/constantes.js", "js/util.js", "js/estado.js", "js/firebase.js", "js/banco-de-dados.js",

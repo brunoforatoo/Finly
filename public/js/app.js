@@ -10,7 +10,7 @@ import { onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-
 import { auth, configuracaoOk } from "./firebase.js";
 import { estado, registrarAcoes } from "./estado.js";
 import { SECOES, TELAS, TELAS_ANTIGAS, BANCOS, TIPOS_DE_CONTA, ICONES } from "./constantes.js";
-import { $, diaValido, mostrarStatus, HOJE_TEXTO, MES_DE_HOJE } from "./util.js";
+import { $, diaValido, mostrarStatus, dataParaTexto, HOJE_TEXTO, MES_DE_HOJE } from "./util.js";
 import { pastaLancamentos, pastaContas, pastaRecorrentes, pastaFundos, documentoDeConfig } from "./banco-de-dados.js";
 
 import { desenharInicio, desenharGraficoDoMes, desenharGraficoSeisMeses } from "./telas/inicio.js";
@@ -185,6 +185,27 @@ addEventListener("keydown", function (evento) {
 
 irParaTela(location.hash.slice(1) || "geral");
 
+// O app guarda a data de "hoje" ao abrir. Se ele ficar aberto de um dia para o outro
+// (comum no celular), recarrega para os fixos do dia novo entrarem e as datas ficarem certas.
+// Só recarrega quando nenhuma janela está aberta, para não perder o que está sendo digitado.
+function conferirSeODiaMudou() {
+  if (dataParaTexto(new Date()) === HOJE_TEXTO) {
+    return;
+  }
+  const janelaAberta = [...document.querySelectorAll(".sheet")].some(function (janela) {
+    return !janela.hidden;
+  });
+  if (!janelaAberta) {
+    location.reload();
+  }
+}
+setInterval(conferirSeODiaMudou, 60e3);
+addEventListener("visibilitychange", function () {
+  if (!document.hidden) {
+    conferirSeODiaMudou();
+  }
+});
+
 // ---------- Firebase ----------
 
 if (!configuracaoOk) {
@@ -211,7 +232,7 @@ function lerLancamento(documento) {
   }
   let parcela = null;
   if (d.parc && typeof d.parc === "object") {
-    parcela = { n: Number(d.parc.n) || 0, de: Number(d.parc.de) || 0 };
+    parcela = { id: String(d.parc.id ?? ""), n: Number(d.parc.n) || 0, de: Number(d.parc.de) || 0 };
   }
   return {
     id: documento.id,
@@ -359,6 +380,11 @@ addEventListener("finly:email-confirmado", function () {
 
 // Mostra o app e começa a ouvir os dados do usuário no banco
 function abrirSessao(usuario) {
+  // se já havia escutas ligadas (ex.: "Já confirmei" tocado duas vezes), desliga antes
+  pararDeOuvir.forEach(function (parar) {
+    parar();
+  });
+  pararDeOuvir = [];
   estado.usuario = usuario.uid;
   $("login").hidden = true;
   $("app").hidden = false;
@@ -448,13 +474,14 @@ function abrirSessao(usuario) {
   }, function () {}));
 
   // perfil (nome, chave da brapi, primeiros passos)
-  pararDeOuvir.push(onSnapshot(documentoDeConfig("perfil"), function (documento) {
+  pararDeOuvir.push(onSnapshot(documentoDeConfig("perfil"), { includeMetadataChanges: true }, function (documento) {
     const d = documento.exists() ? documento.data() : {};
     const chave = String(d.brapi || "");
     const chaveMudou = chave !== estado.perfil.brapi;
     estado.perfil = { nome: String(d.nome || ""), brapi: chave, guia: Boolean(d.guia) };
-    // primeira vez: usa o nome da conta como "nome nos extratos"
-    if (!documento.exists() && usuario.displayName) {
+    // primeira vez: usa o nome da conta como "nome nos extratos".
+    // Só quando o servidor confirma que o perfil não existe (o cache de um aparelho novo vem vazio).
+    if (!documento.exists() && !documento.metadata.fromCache && usuario.displayName) {
       estado.perfil.nome = usuario.displayName;
       salvarPerfil({ nome: usuario.displayName });
     }

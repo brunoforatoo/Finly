@@ -266,6 +266,20 @@ $("form").addEventListener("submit", function (evento) {
     };
   }
 
+  // Ao editar, mantém o que a janela não mostra: o fixo de origem, a parcela
+  // e a fatura paga por uma transferência (senão essas ligações se perdem)
+  if (antigo) {
+    if (antigo.rec && tipo !== "t") {
+      dados.rec = antigo.rec;
+    }
+    if (antigo.parc && tipo === "d") {
+      dados.parc = antigo.parc;
+    }
+    if (antigo.fatura && tipo === "t" && dados.para === antigo.para) {
+      dados.fatura = antigo.fatura;
+    }
+  }
+
   // "Repetir todo mês": cria uma recorrência em vez de um lançamento
   if (!lancamentoEditado && tipo !== "t" && $("fRep").checked) {
     const contaId = $("fConta").value;
@@ -348,7 +362,10 @@ $("fDel").onclick = function () {
       return r.id === lancamento.rec;
     });
     if (fixo) {
-      const pulados = [...new Set([...fixo.pulados, lancamento.data.slice(0, 7)])];
+      // o mês vem do id ("rec_{fixo}_{AAAA-MM}"), que continua certo mesmo se a data foi editada
+      const doId = lancamento.id.match(/_(\d{4}-\d\d)$/);
+      const mes = doId ? doId[1] : lancamento.data.slice(0, 7);
+      const pulados = [...new Set([...fixo.pulados, mes])];
       atualizar(refRecorrente(fixo.id), { pulados: pulados });
     }
   }

@@ -257,12 +257,14 @@ $("nfForm").addEventListener("submit", function (evento) {
 
   // 1º: o cartão (novo, ou só os dias que faltavam)
   let idDoCartao;
+  let temDebito = false; // cartão com função débito: as compras daqui são no crédito
   if (cartao.novo) {
     idDoCartao = novoIdDeConta();
     const banco = $("nfBanco").value;
     const corrente = estado.contas.find(function (c) {
       return c.tipo === "corrente" && c.banco === banco;
     });
+    temDebito = Boolean(corrente);
     const lote = novoLote();
     lote.set(refConta(idDoCartao), {
       nome: $("nfNome").value.trim(),
@@ -279,13 +281,11 @@ $("nfForm").addEventListener("submit", function (evento) {
     enviarLote(lote);
   } else {
     idDoCartao = cartao.existente.id;
+    temDebito = Boolean(cartao.existente.debito);
     if (cartao.precisaDosDias) {
       atualizar(refConta(idDoCartao), { fechamento: cartao.fechamento, vencimento: cartao.vencimento });
     }
   }
-
-  // cartão com função débito: as compras daqui são no crédito
-  const temDebito = cartao.existente ? Boolean(cartao.existente.debito) : false;
 
   // 2º: as compras. Parcela 3/10 lança da 3ª à 10ª, uma em cada fatura.
   const chave = $("nfMes").value;

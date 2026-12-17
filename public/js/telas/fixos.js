@@ -32,10 +32,16 @@ export function gerarLancamentosFixos() {
     if (!fixo.ativo) {
       continue;
     }
+    // vai mês a mês desde o início do fixo, olhando no máximo os últimos 3 anos
+    // (assim um fixo antigo continua sendo lançado todo mês)
     let ano = Number(fixo.inicio.slice(0, 4));
     let mes = Number(fixo.inicio.slice(5, 7)) - 1;
+    const [anoLimite, mesLimite] = somarMeses(Number(MES_DE_HOJE.slice(0, 4)), Number(MES_DE_HOJE.slice(5, 7)) - 1, -35);
+    if (chaveDoMes(ano, mes) < chaveDoMes(anoLimite, mesLimite)) {
+      ano = anoLimite;
+      mes = mesLimite;
+    }
 
-    // vai mês a mês desde o início (no máximo 3 anos)
     for (let i = 0; i < 36; i++) {
       const chave = chaveDoMes(ano, mes);
       if (chave > MES_DE_HOJE || (fixo.fim && chave > fixo.fim)) {

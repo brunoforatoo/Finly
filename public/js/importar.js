@@ -19,7 +19,7 @@ import {
 } from "./util.js";
 import { buscarConta, nomeDaConta, categorias, adivinharCategoria } from "./calculos.js";
 import { opcoesDeContas } from "./componentes.js";
-import { refLancamento, refConta, novoLote, enviarLote } from "./banco-de-dados.js";
+import { refLancamento, refConta, refRecorrente, novoLote, enviarLote } from "./banco-de-dados.js";
 
 // ---------- leitura do arquivo ----------
 
@@ -278,11 +278,13 @@ function descobrirConta(extrato, nomeDoArquivo) {
   }
 
   const ehFatura = extrato.card || /fatura|cartao|card/.test(arquivo);
+  // extrato de conta vai para a conta corrente (nunca para uma caixinha do mesmo banco)
   const exata = estado.contas.find(function (c) {
-    return c.banco === banco && (c.tipo === "cartao") === ehFatura;
+    if (c.banco !== banco) return false;
+    return ehFatura ? c.tipo === "cartao" : (c.tipo === "corrente" || c.tipo === "carteira");
   });
   const mesmoBanco = estado.contas.find(function (c) {
-    return c.banco === banco;
+    return c.banco === banco && c.tipo !== "reserva" && !c.fii;
   });
   const conta = exata || mesmoBanco;
   return (conta && conta.id) || null;
@@ -418,9 +420,12 @@ function montarPrevia(extrato, contaId) {
         return item;
       }
 
-      // 2) mesmo valor no sentido oposto em outra conta sua (até 3 dias de diferença)
+      // 2) mesmo valor no sentido oposto em outra conta sua (até 3 dias de diferença).
+      // Compras no cartão de crédito não são transferências, por isso ficam de fora.
       const candidatos = estado.lancamentos.filter(function (l) {
+        const outraConta = buscarConta(l.conta);
         return l.tipo === (tipo === "r" ? "d" : "r") && l.conta && l.conta !== contaId && !usados.has(l.id) &&
+          !(outraConta && outraConta.tipo === "cartao") &&
           l.valor === valor && diferencaEmDias(l.data, r.data) <= 3;
       }).sort(function (a, b) {
         return diferencaEmDias(a.data, r.data) - diferencaEmDias(b.data, r.data);
@@ -611,6 +616,7 @@ $("iGo").onclick = function () {
   const agora = Date.now();
   const removidos = new Set(); // lançamentos que viram parte de uma transferência
   const novos = [];
+  const puladosNovos = {};     // fixos com meses que não devem ser criados de novo
 
   importacao.items.filter(function (i) {
     return i.on;
@@ -666,6 +672,16 @@ $("iGo").onclick = function () {
         criado: agora + n
       };
       novos.push(dados);
+      // se o outro lado era um lançamento automático de fixo, anota o mês como "pulado"
+      // (senão o fixo cria o lançamento de novo)
+      const fixo = outro.rec && estado.recorrentes.find(function (r) {
+        return r.id === outro.rec;
+      });
+      if (fixo) {
+        const mesDoFixo = (outro.id.match(/_(\d{4}-\d\d)$/) || [])[1] || outro.data.slice(0, 7);
+        puladosNovos[fixo.id] = puladosNovos[fixo.id] || new Set(fixo.pulados);
+        puladosNovos[fixo.id].add(mesDoFixo);
+      }
       operacoes.push(function (lote) {
         lote.delete(refLancamento(outro.id));
         lote.set(refLancamento(), dados);
@@ -688,6 +704,13 @@ $("iGo").onclick = function () {
       });
     }
   });
+
+  for (const idDoFixo in puladosNovos) {
+    const pulados = [...puladosNovos[idDoFixo]];
+    operacoes.push(function (lote) {
+      lote.update(refRecorrente(idDoFixo), { pulados: pulados });
+    });
+  }
 
   // ajustar o saldo da conta pelo saldo informado pelo banco
   const saldo = importacao.parsed.saldo;

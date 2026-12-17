@@ -96,6 +96,13 @@ $("fiiTokGo").onclick = async function () {
 
 const NOMES_DOS_TIPOS = { r: "receita", d: "despesa", t: "transferencia" };
 
+// Textos que começam com = + - @ viram fórmula no Excel. Um apóstrofo na frente
+// faz o Excel mostrar o texto como texto (proteção contra "fórmula escondida" vinda de extrato).
+function textoSeguro(texto) {
+  const valor = String(texto ?? "");
+  return /^[=+\-@\t\r]/.test(valor) ? "'" + valor : valor;
+}
+
 function exportarCsv() {
   const linhas = [["data", "tipo", "descricao", "categoria", "valor", "conta", "conta_destino"]];
 
@@ -106,11 +113,11 @@ function exportarCsv() {
     linhas.push([
       l.data,
       NOMES_DOS_TIPOS[l.tipo],
-      l.desc,
-      l.tipo === "t" ? "" : l.cat,
+      textoSeguro(l.desc),
+      l.tipo === "t" ? "" : textoSeguro(l.cat),
       String(l.valor).replace(".", ","),
-      nomeDaConta(l.tipo === "t" ? l.de : l.conta),
-      l.tipo === "t" ? nomeDaConta(l.para) : ""
+      textoSeguro(nomeDaConta(l.tipo === "t" ? l.de : l.conta)),
+      l.tipo === "t" ? textoSeguro(nomeDaConta(l.para)) : ""
     ]);
   }
 

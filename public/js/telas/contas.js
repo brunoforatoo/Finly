@@ -383,6 +383,21 @@ $("cDel").onclick = function () {
     $("cmsg").textContent = `Esta conta tem ${usados} lançamento(s). Exclua ou mova-os antes.`;
     return;
   }
+  // fixos, caixinhas e cartões que dependem desta conta
+  const fixos = estado.recorrentes.filter(function (r) {
+    return r.conta === contaEditada;
+  });
+  if (fixos.length) {
+    $("cmsg").textContent = `${fixos.length} fixo(s) usam esta conta (ex.: ${fixos[0].desc}). Mude a conta deles em Fixos e assinaturas antes.`;
+    return;
+  }
+  const dependentes = estado.contas.filter(function (c) {
+    return c.origem === contaEditada || c.debito === contaEditada;
+  });
+  if (dependentes.length) {
+    $("cmsg").textContent = `${dependentes[0].nome} usa esta conta. Troque isso em “Configurar” ou “Editar” dele antes.`;
+    return;
+  }
   if (!confirmarExclusao) {
     confirmarExclusao = true;
     $("cDel").textContent = "Confirmar exclusão";

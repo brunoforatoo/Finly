@@ -153,7 +153,7 @@ O projeto não tem dependências nem etapa de build: são arquivos estáticos.
    firebase deploy --only hosting,firestore:rules
    ```
 
-> Ao publicar uma nova versão, aumente o número do cache em `public/sw.js` (ex.: `finly-v18` → `finly-v19`) para os aparelhos baixarem os arquivos novos.
+> Ao publicar uma nova versão, aumente o número do cache em `public/sw.js` (ex.: `finly-v19` → `finly-v20`) para os aparelhos baixarem os arquivos novos.
 
 ## Autor
 

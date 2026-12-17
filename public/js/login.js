@@ -14,11 +14,11 @@
 import {
   GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
   signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
-  setPersistence, browserSessionPersistence, sendEmailVerification, updateProfile
+  setPersistence, browserLocalPersistence, browserSessionPersistence, sendEmailVerification, updateProfile
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { auth } from "./firebase.js";
+import { auth, tudoFoiEnviado, limparDadosDoAparelho } from "./firebase.js";
 import { ERROS_DE_LOGIN } from "./constantes.js";
-import { $ } from "./util.js";
+import { $, aviso } from "./util.js";
 import { abertoComoApp, ehIphone } from "./pwa.js";
 
 const SLOGAN = "Seu dinheiro, suas escolhas, seu controle.";
@@ -151,12 +151,9 @@ function ligarOlho(botao, campo) {
 ligarOlho($("lEye"), $("lPass"));
 ligarOlho($("lEye2"), $("lPass2"));
 
-// Sem "Lembrar de mim", o login vale só até fechar o navegador
+// Com "Lembrar de mim", o login continua ao fechar o navegador; sem, vale só até fechar
 function aplicarLembrarDeMim() {
-  if ($("lRem").checked) {
-    return null;
-  }
-  return setPersistence(auth, browserSessionPersistence);
+  return setPersistence(auth, $("lRem").checked ? browserLocalPersistence : browserSessionPersistence);
 }
 
 // Endereço para onde o link do e-mail leva de volta
@@ -314,10 +311,7 @@ $("lVerifSair").onclick = function () {
 $("gLogin").onclick = async function () {
   const google = new GoogleAuthProvider();
   try {
-    const lembrar = aplicarLembrarDeMim();
-    if (lembrar) {
-      await lembrar;
-    }
+    await aplicarLembrarDeMim();
     // no app instalado do iPhone a janela de login não abre; usa redirecionamento
     if (abertoComoApp && ehIphone) {
       await signInWithRedirect(auth, google);
@@ -345,6 +339,17 @@ export function voltarParaEntrar() {
   }
 }
 
-$("logout").onclick = function () {
-  signOut(auth);
+// Sair: confere se tudo foi enviado, encerra o login e apaga a cópia dos dados deste aparelho
+$("logout").onclick = async function () {
+  const botao = $("logout");
+  botao.disabled = true;
+  const enviado = await tudoFoiEnviado(5000);
+  if (!enviado) {
+    botao.disabled = false;
+    aviso("Ainda há alterações sem enviar. Conecte-se à internet e tente sair de novo.");
+    return;
+  }
+  await signOut(auth).catch(function () {});
+  await limparDadosDoAparelho();
+  location.reload();
 };
